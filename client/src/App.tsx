@@ -2,6 +2,8 @@ import { Navigate, Routes, Route, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import Register from "./pages/Register";
 import ProductDetail from "./pages/ProductDetail";
 import SellerStore from "./pages/SellerStore";
@@ -87,6 +89,8 @@ function App() {
       </Route>
 
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/register" element={<Register />} />
     </Routes>
   );

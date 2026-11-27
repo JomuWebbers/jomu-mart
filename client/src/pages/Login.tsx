@@ -80,6 +80,12 @@ export default function Login() {
               >
                 Password
               </label>
+              <Link
+                to="/forgot-password"
+                className="text-sm font-semibold text-[#14532D] underline decoration-[#F4C86A] underline-offset-4 hover:text-[#166534] focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4C86A]"
+              >
+                Forgot password?
+              </Link>
             </div>
             <div className="relative">
               <input
