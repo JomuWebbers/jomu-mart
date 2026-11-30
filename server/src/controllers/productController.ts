@@ -50,6 +50,84 @@ export const getProducts = async (req: Request, res: Response) => {
   }
 };
 
+export const getProductCollections = async (_req: Request, res: Response) => {
+  try {
+    const trendingSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [products, deliveredOrders] = await Promise.all([
+      prisma.product.findMany({
+        where: { status: "approved", stock: { gt: 0 } },
+        select: { id: true, createdAt: true },
+      }),
+      prisma.order.findMany({
+        where: { status: "Delivered" },
+        select: { items: true, createdAt: true },
+      }),
+    ]);
+
+    const productIds = new Set(products.map((product) => product.id));
+    const allTimeSales = new Map<string, number>();
+    const recentSales = new Map<string, number>();
+
+    for (const order of deliveredOrders) {
+      if (!Array.isArray(order.items)) continue;
+
+      for (const item of order.items) {
+        if (typeof item !== "object" || item === null || Array.isArray(item)) {
+          continue;
+        }
+
+        const productId = "productId" in item ? item.productId : undefined;
+        if (typeof productId !== "string" || !productIds.has(productId)) continue;
+
+        const quantityValue = "qty" in item ? item.qty : undefined;
+        const quantity =
+          typeof quantityValue === "number" &&
+          Number.isFinite(quantityValue) &&
+          quantityValue > 0
+            ? quantityValue
+            : 1;
+
+        allTimeSales.set(
+          productId,
+          (allTimeSales.get(productId) ?? 0) + quantity,
+        );
+        if (order.createdAt >= trendingSince) {
+          recentSales.set(
+            productId,
+            (recentSales.get(productId) ?? 0) + quantity,
+          );
+        }
+      }
+    }
+
+    const newestFirst = (a: (typeof products)[number], b: (typeof products)[number]) =>
+      b.createdAt.getTime() - a.createdAt.getTime();
+    const bestSellingIds = products
+      .filter((product) => (allTimeSales.get(product.id) ?? 0) > 0)
+      .sort(
+        (a, b) =>
+          (allTimeSales.get(b.id) ?? 0) -
+            (allTimeSales.get(a.id) ?? 0) ||
+          newestFirst(a, b),
+      )
+      .map((product) => product.id);
+    const trendingIds = products
+      .filter((product) => (recentSales.get(product.id) ?? 0) > 0)
+      .sort(
+        (a, b) =>
+          (recentSales.get(b.id) ?? 0) -
+            (recentSales.get(a.id) ?? 0) ||
+          newestFirst(a, b),
+      )
+      .map((product) => product.id);
+
+    res.json({ bestSellingIds, trendingIds });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to load product collections" });
+  }
+};
+
 export const getAdminProducts = async (_req: Request, res: Response) => {
   try {
     const products = await prisma.product.findMany({
@@ -256,9 +334,19 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
       "sellerLga",
       "sellerAddress",
       "deliveryDays",
+      "sameDayDeliveryApproved",
       "chargesDeliveryFee",
       "deliveryFeeAmount"
     ];
+
+    if (
+      "sameDayDeliveryApproved" in req.body &&
+      typeof req.body.sameDayDeliveryApproved !== "boolean"
+    ) {
+      return res.status(400).json({
+        message: "Same-day delivery approval must be a boolean",
+      });
+    }
 
     // Guard against typos in the allowlist above: a misspelled field would
     // otherwise be silently dropped and the admin would think the edit saved.

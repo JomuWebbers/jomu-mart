@@ -6,6 +6,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import Register from "./pages/Register";
 import ProductDetail from "./pages/ProductDetail";
+import ProductListing from "./pages/ProductListing";
 import SellerStore from "./pages/SellerStore";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
@@ -45,6 +46,7 @@ function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/products" element={<ProductListing />} />
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/sellers/:id" element={<SellerStore />} />
         <Route path="/help" element={<HelpCenter />} />

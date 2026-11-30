@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import {
   getProducts,
+  getProductCollections,
   getAdminProducts,
   getProductById,
   createProduct,
@@ -26,6 +27,7 @@ const router = Router()
 
 // Public
 router.get("/", getProducts);
+router.get("/collections", getProductCollections);
 
 // Specific paths must come before /:id
 router.get("/admin", protect, isAdmin, getAdminProducts);

@@ -31,6 +31,11 @@ import { useCart } from "../context/useCart";
 import { useSavedItems } from "../context/useSavedItems";
 import toast from "react-hot-toast";
 
+type ProductCollections = {
+  bestSellingIds: string[];
+  trendingIds: string[];
+};
+
 const FOOTER_COLS = [
   {
     heading: "Shop",
@@ -75,6 +80,10 @@ const FOOTER_COLS = [
 ];
 
 const FOOTER_LINK_DESTINATIONS: Record<string, string> = {
+  "All Products": "/products",
+  "Flash Deals": "/products?collection=todays-deals",
+  "New Arrivals": "/products?collection=new-arrivals",
+  "Best Sellers": "/products?collection=best-selling",
   "Contact Support": "/help#contact",
   FAQs: "/help#faqs",
   "Delivery Info": "/help#delivery",
@@ -268,6 +277,10 @@ export default function Homepage() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState<StoreProduct[]>([]);
+  const [productCollections, setProductCollections] =
+    useState<ProductCollections | null>(null);
+  const [collectionsLoading, setCollectionsLoading] = useState(true);
+  const [collectionsError, setCollectionsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadProducts, setReloadProducts] = useState(0);
@@ -292,6 +305,36 @@ export default function Homepage() {
       })
       .finally(() => setLoading(false));
   }, [reloadProducts]);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("/products/collections")
+      .then((data: ProductCollections) => {
+        if (!Array.isArray(data.bestSellingIds) || !Array.isArray(data.trendingIds)) {
+          throw new Error("The product collections service returned invalid data.");
+        }
+        if (!cancelled) {
+          setProductCollections(data);
+          setCollectionsError("");
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setCollectionsError(
+            error instanceof Error
+              ? error.message
+              : "Could not load product collections.",
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setCollectionsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -455,12 +498,72 @@ export default function Homepage() {
   // New arrivals = newest approved products first (API already sorts createdAt
   // desc), in stock only, max 4
   const newArrivals = products.filter((p) => (p.stock ?? 0) > 0).slice(0, 5);
+  const productsById = new Map(products.map((product) => [product.id, product]));
+  const bestSellingProducts = (productCollections?.bestSellingIds ?? [])
+    .map((id) => productsById.get(id))
+    .filter((product): product is StoreProduct => Boolean(product))
+    .slice(0, 5);
+  const trendingProducts = (productCollections?.trendingIds ?? [])
+    .map((id) => productsById.get(id))
+    .filter((product): product is StoreProduct => Boolean(product))
+    .slice(0, 5);
+  const sameDayProducts = products
+    .filter(
+      (product) =>
+        product.sameDayDeliveryApproved && (product.stock ?? 0) > 0,
+    )
+    .slice(0, 5);
   const heroProducts = products
     .filter(
       (product) =>
         product.image && (product.stock == null || product.stock > 0),
     )
     .slice(0, 3);
+  const renderCuratedSection = (
+    title: string,
+    eyebrow: string,
+    collection: string,
+    items: StoreProduct[],
+    emptyMessage: string,
+    sectionLoading: boolean,
+    sectionError = "",
+  ) => (
+    <section className="overflow-hidden rounded-2xl bg-brand-surface px-4 py-8 md:px-8 md:py-10">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <MicroLabel>{eyebrow}</MicroLabel>
+            <h2 className="mt-1 text-lg font-black tracking-tight text-brand-charcoal sm:text-xl">
+              {title}
+            </h2>
+          </div>
+          <Link
+            to={`/products?collection=${collection}`}
+            className="shrink-0 rounded-control border border-brand-evergreen px-4 py-2.5 text-xs font-bold text-brand-evergreen transition-colors hover:bg-brand-evergreen hover:text-white"
+          >
+            View all items
+          </Link>
+        </div>
+        {sectionError ? (
+          <p className="py-8 text-center text-sm text-red-700" role="alert">
+            {sectionError}
+          </p>
+        ) : sectionLoading ? (
+          <p className="py-8 text-center text-sm text-brand-muted" role="status">
+            Loading products…
+          </p>
+        ) : items.length > 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
+            {items.map(renderProductCard)}
+          </div>
+        ) : (
+          <p className="py-8 text-center text-sm text-brand-muted">
+            {emptyMessage}
+          </p>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <div className="relative min-h-screen bg-black text-brand-charcoal">
@@ -701,6 +804,34 @@ export default function Homepage() {
           </div>
         </section>
 
+        {renderCuratedSection(
+          "Best Selling Products",
+          "Most purchased",
+          "best-selling",
+          bestSellingProducts,
+          "Completed orders will surface the best sellers here.",
+          collectionsLoading,
+          collectionsError,
+        )}
+        {renderCuratedSection(
+          "Now Trending: Buy Them",
+          "Popular in the last 30 days",
+          "trending",
+          trendingProducts,
+          "Products with recent completed orders will appear here.",
+          collectionsLoading,
+          collectionsError,
+        )}
+        {renderCuratedSection(
+          "Same Day Delivery (JomuMartNow)",
+          "Admin-approved for eligible service areas",
+          "same-day",
+          sameDayProducts,
+          "No JomuMartNow-approved products are available right now.",
+          loading,
+          loadError,
+        )}
+
         {/* ── Flash Sale — 2 cols mobile, 4 from sm up ─────────────────────── */}
         <section
           id="flash-sale"
@@ -709,20 +840,20 @@ export default function Homepage() {
           <div className="mx-auto max-w-[1200px]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <MicroLabel>Currently discounted products</MicroLabel>
+                <MicroLabel>Today’s deals · limited-time prices</MicroLabel>
                 <h2
                   className="font-black uppercase leading-none mt-1"
                   style={{ fontSize: 20, letterSpacing: "-0.03em" }}
                 >
-                  Deals
+                  Today&apos;s Deals - Unbeatable Prices
                 </h2>
               </div>
-              <button
-                onClick={() => scrollTo("product-grid")}
+              <Link
+                to="/products?collection=todays-deals"
                 className="self-start rounded-control border border-brand-evergreen px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-brand-evergreen transition-colors hover:bg-brand-evergreen hover:text-white sm:self-auto"
               >
-                Browse products
-              </button>
+                View all items
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
@@ -779,12 +910,12 @@ export default function Homepage() {
                   </p>
                 )}
               </div>
-              <button
-                onClick={() => selectCategory("All")}
+              <Link
+                to="/products"
                 className="border-b-2 border-brand-evergreen pb-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-brand-evergreen"
               >
                 View All
-              </button>
+              </Link>
             </div>
 
             {loading ? (
@@ -864,12 +995,12 @@ export default function Homepage() {
               >
                 New Arrivals
               </h2>
-              <button
-                onClick={() => selectCategory("All")}
+              <Link
+                to="/products?collection=new-arrivals"
                 className="border-b-2 border-brand-evergreen pb-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-brand-evergreen"
               >
                 View All New
-              </button>
+              </Link>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
               {newArrivals.length === 0 ? (

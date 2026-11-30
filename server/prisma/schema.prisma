@@ -114,6 +114,7 @@ model Product {
   sellerAddress     String?
 
   deliveryDays        Int?
+  sameDayDeliveryApproved Boolean @default(false)
   chargesDeliveryFee  Boolean? @default(false)
   deliveryFeeAmount   Float?   @default(0)
 

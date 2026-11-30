@@ -11,6 +11,8 @@ export type StoreProduct = {
   category: string;
   subcategory?: string | null;
   description?: string | null;
+  createdAt?: string;
+  sameDayDeliveryApproved?: boolean;
   stock?: number | null;
   rating?: number | null;
   reviewCount?: number | null;
@@ -91,9 +93,16 @@ export default function StoreProductCard({
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-evergreen">
-          {product.category}
-        </span>
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-brand-evergreen">
+            {product.category}
+          </span>
+          {product.sameDayDeliveryApproved && (
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-800">
+              JomuMartNow
+            </span>
+          )}
+        </div>
         <Link
           to={`/products/${product.id}`}
           className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-brand-charcoal transition-colors hover:text-brand-evergreen focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-evergreen"

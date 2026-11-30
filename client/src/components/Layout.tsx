@@ -99,7 +99,7 @@ export default function Layout() {
     setSearchTerm(query);
     setSearchOpen(false);
     setActiveNav("All");
-    navigate(query ? `/?q=${encodeURIComponent(query)}` : "/");
+    navigate(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
   };
 
   const renderSearchSuggestions = (id: string) => {
@@ -158,7 +158,7 @@ export default function Layout() {
               onClick={() => {
                 setSearchOpen(false);
                 setActiveNav("All");
-                navigate(`/?q=${encodeURIComponent(searchTerm.trim())}`);
+                navigate(`/products?q=${encodeURIComponent(searchTerm.trim())}`);
               }}
               className="w-full bg-brand-cream px-4 py-2.5 text-left text-xs font-bold text-brand-evergreen hover:bg-brand-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-evergreen"
             >

@@ -15,6 +15,7 @@ export type Product = {
   category: string;
   subcategory?: string;
   status?: string;
+  sameDayDeliveryApproved?: boolean;
   // stock: string;
   stock?: number | null
 };
@@ -35,6 +36,7 @@ const EMPTY_FORM = {
   category: CATEGORY_NAMES[0],
   subcategory: "",
   stock: "",
+  sameDayDeliveryApproved: false,
 };
 
 export default function ProductFormModal({
@@ -60,6 +62,7 @@ export default function ProductFormModal({
         category: product.category,
         subcategory: product.subcategory || "",
         stock: String(product.stock || ""),
+        sameDayDeliveryApproved: product.sameDayDeliveryApproved ?? false,
       };
     }
     return EMPTY_FORM;
@@ -111,6 +114,9 @@ export default function ProductFormModal({
         category: form.category,
         subCategory: form.subcategory,
         stock: form.stock ? Number(form.stock) : 0,
+        ...(mode === "edit"
+          ? { sameDayDeliveryApproved: form.sameDayDeliveryApproved }
+          : {}),
       };
 
       const saved =
@@ -232,6 +238,31 @@ export default function ProductFormModal({
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
               className="border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
+
+            {mode === "edit" && (
+              <label className="col-span-1 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm md:col-span-2">
+                <input
+                  type="checkbox"
+                  checked={form.sameDayDeliveryApproved}
+                  onChange={(event) =>
+                    setForm({
+                      ...form,
+                      sameDayDeliveryApproved: event.target.checked,
+                    })
+                  }
+                  className="mt-0.5 accent-emerald-700"
+                />
+                <span>
+                  <span className="block font-semibold text-emerald-950">
+                    Approve for JomuMartNow same-day delivery
+                  </span>
+                  <span className="mt-1 block text-xs leading-5 text-emerald-800">
+                    Only enable after confirming this product is serviceable for
+                    the covered delivery areas.
+                  </span>
+                </span>
+              </label>
+            )}
 
             <div className="col-span-1 md:col-span-2">
               <label className="block text-sm font-medium text-zinc-700 mb-2">

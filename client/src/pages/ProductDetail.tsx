@@ -32,6 +32,7 @@ type Product = {
   stock?: number | null;
   rating?: number | null;
   reviewCount?: number | null;
+  sameDayDeliveryApproved?: boolean;
   sellerId: string;
   negotiable?: string | null;
   fulfillmentMethod?: string | null;
@@ -623,6 +624,11 @@ export default function ProductDetail() {
                 <Truck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-evergreen" />
                 <div>
                   <p className="text-sm font-semibold">Delivery</p>
+                  {product.sameDayDeliveryApproved && (
+                    <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                      JomuMartNow eligible in select service areas
+                    </p>
+                  )}
                   <p className="mt-1 text-xs leading-5 text-brand-muted">
                     {product.deliveryDays != null
                       ? `Estimated delivery in about ${product.deliveryDays} day${product.deliveryDays === 1 ? "" : "s"}.`
