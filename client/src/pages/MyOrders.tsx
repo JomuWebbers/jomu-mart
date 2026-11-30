@@ -285,14 +285,14 @@ export default function MyOrders({ embedded = false }: { embedded?: boolean }) {
   if (!token) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-16">
-        <div className="border-2 border-black p-8 text-center">
-          <h1 className="text-xl font-black uppercase">Returns &amp; Orders</h1>
+        <div className="rounded-2xl border border-brand-border bg-brand-surface p-8 text-center shadow-card">
+          <h1 className="text-xl font-black text-brand-charcoal">Returns &amp; Orders</h1>
           <p className="mt-3 text-sm text-neutral-600">
             Sign in to view your orders, track deliveries and manage returns.
           </p>
           <Link
             to="/login"
-            className="mt-6 inline-block bg-black px-5 py-4 text-xs font-bold uppercase tracking-widest text-white"
+            className="mt-6 inline-flex rounded-control bg-brand-evergreen px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-brand-evergreen-strong"
           >
             Sign In
           </Link>
@@ -306,7 +306,7 @@ export default function MyOrders({ embedded = false }: { embedded?: boolean }) {
   return (
     <Container className={embedded ? "space-y-5" : "mx-auto max-w-5xl px-4 py-10 md:px-8"}>
       {!embedded && <MicroLabel>Account / Purchases</MicroLabel>}
-      <div className="border-b border-neutral-200 pb-4">
+      <div className="border-b border-brand-border pb-4">
         <h1 className={`${embedded ? "text-xl" : "mt-2 text-3xl"} font-bold text-neutral-950`}>
           {embedded ? "Orders" : "Returns & Orders"}
         </h1>
@@ -316,7 +316,7 @@ export default function MyOrders({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       <div
-        className="flex overflow-x-auto border-b border-neutral-200"
+        className="flex overflow-x-auto border-b border-brand-border"
         role="tablist"
         aria-label="Order categories"
       >
@@ -331,7 +331,7 @@ export default function MyOrders({ embedded = false }: { embedded?: boolean }) {
             aria-selected={activeTab === tab}
             className={`shrink-0 border-b-2 px-4 py-3 text-xs font-bold uppercase tracking-wide transition-colors sm:px-5 ${
               activeTab === tab
-                ? "border-[#E63312] text-[#E63312]"
+                ? "border-brand-evergreen text-brand-evergreen"
                 : "border-transparent text-neutral-500 hover:text-neutral-900"
             }`}
           >
@@ -428,12 +428,12 @@ function OrdersPanel({
 }) {
   if (orders.length === 0) {
     return (
-      <section className="rounded-lg border border-neutral-200 bg-neutral-50 px-5 py-12 text-center">
+      <section className="rounded-2xl border border-brand-border bg-brand-cream/50 px-5 py-12 text-center">
         <p className="font-semibold text-neutral-900">{emptyMessage}</p>
         {showShopLink && (
           <Link
             to="/"
-            className="mt-4 inline-flex rounded-md bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E63312]"
+            className="mt-4 inline-flex rounded-control bg-brand-evergreen px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong"
           >
             Start shopping
           </Link>
@@ -490,7 +490,7 @@ function OrderCard({
     order.status === "Delivered" && !activeReturn && !windowState.expired;
 
   return (
-    <article className="border-2 border-black p-4">
+    <article className="rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm sm:p-5">
       <OrderCardHeader order={order} />
       <OrderItemList order={order} />
       <OrderCardActions
@@ -541,7 +541,7 @@ function OrderCardHeader({ order }: { order: Order }) {
       </div>
       <div className="text-right">
         <p className="text-lg font-black">{fmt(order.total)}</p>
-        <span className="mt-1 inline-block border border-black px-2 py-1 text-[10px] font-bold uppercase">
+        <span className="mt-1 inline-block rounded-full border border-brand-border bg-brand-cream px-2.5 py-1 text-[10px] font-bold uppercase text-brand-charcoal">
           {order.status}
         </span>
       </div>
@@ -551,7 +551,7 @@ function OrderCardHeader({ order }: { order: Order }) {
 
 function OrderItemList({ order }: { order: Order }) {
   return (
-    <ul className="mt-4 divide-y divide-black/10 border-y border-black/10">
+    <ul className="mt-4 divide-y divide-brand-border border-y border-brand-border">
       {order.items.map((item, index) => (
         <li
           key={`${order.id}-${item.productId ?? index}`}
@@ -592,14 +592,14 @@ function OrderCardActions({
     <div className="mt-4 flex flex-wrap items-center gap-2">
       <Link
         to={`/track/${encodeURIComponent(orderId)}`}
-        className="border-2 border-black px-3 py-2 text-xs font-bold uppercase"
+        className="rounded-control bg-brand-evergreen px-3 py-2 text-xs font-bold uppercase text-white transition-colors hover:bg-brand-evergreen-strong"
       >
         Track
       </Link>
       <button
         type="button"
         onClick={onCopy}
-        className="border-2 border-black px-3 py-2 text-xs font-bold uppercase"
+        className="rounded-control border border-brand-border px-3 py-2 text-xs font-bold uppercase text-neutral-700 transition-colors hover:bg-brand-cream"
       >
         {copied ? "Copied" : "Copy ID"}
       </button>
@@ -608,7 +608,7 @@ function OrderCardActions({
           type="button"
           onClick={onVerifyPayment}
           disabled={checkingPayment}
-          className="border-2 border-black px-3 py-2 text-xs font-bold uppercase disabled:opacity-50"
+          className="rounded-control border border-brand-border px-3 py-2 text-xs font-bold uppercase text-neutral-700 transition-colors hover:bg-brand-cream disabled:opacity-50"
         >
           {checkingPayment ? "Checking payment…" : "Check payment"}
         </button>
@@ -617,7 +617,7 @@ function OrderCardActions({
         <button
           type="button"
           onClick={onRequestReturn}
-          className="bg-black px-3 py-2 text-xs font-bold uppercase text-white"
+          className="rounded-control bg-brand-evergreen px-3 py-2 text-xs font-bold uppercase text-white transition-colors hover:bg-brand-evergreen-strong"
         >
           Request return{daysLeft !== null ? ` · ${daysLeft}d left` : ""}
         </button>
@@ -674,15 +674,15 @@ function ReturnsPanel({
 }) {
   if (records.length === 0) {
     return (
-      <section className="mt-6 border-2 border-black p-8 text-center">
-        <p className="font-bold uppercase">No return requests</p>
+      <section className="mt-6 rounded-2xl border border-brand-border bg-brand-cream/50 p-8 text-center">
+        <p className="font-bold uppercase text-brand-charcoal">No return requests</p>
         <p className="mt-2 text-sm text-neutral-600">
           Delivered orders can be returned within {RETURN_WINDOW_DAYS} days.
         </p>
         <button
           type="button"
           onClick={onViewOrders}
-          className="mt-4 border-2 border-black px-5 py-3 text-xs font-bold uppercase tracking-widest"
+          className="mt-4 rounded-control bg-brand-evergreen px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-brand-evergreen-strong"
         >
           View orders
         </button>
@@ -704,7 +704,7 @@ function ReturnCard({ request }: { request: ReturnRequestData }) {
   const items = relatedOrder?.items ?? [];
 
   return (
-    <article className="border-2 border-black p-4">
+    <article className="rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <MicroLabel>Return #{shortId(request.id)}</MicroLabel>
@@ -759,7 +759,7 @@ function ReturnCard({ request }: { request: ReturnRequestData }) {
       )}
 
       {request.adminNote && (
-        <p className="mt-3 border-l-4 border-black bg-neutral-50 px-3 py-2 text-sm">
+        <p className="mt-3 border-l-4 border-brand-evergreen bg-brand-cream/50 px-3 py-2 text-sm">
           <MicroLabel>Note from support</MicroLabel>
           <span className="mt-1 block">{request.adminNote}</span>
         </p>

@@ -103,16 +103,16 @@ export default function SavedItems() {
   };
 
   return (
-    <div className="bg-white">
-      <div className="mx-auto max-w-screen-2xl px-4 py-4 sm:px-6">
+    <div className="min-h-[60vh] bg-brand-cream">
+      <div className="mx-auto max-w-screen-2xl px-4 py-8 sm:px-6 lg:py-10">
         <nav className="flex items-center gap-2 text-sm text-neutral-600" aria-label="Breadcrumb">
-          <Link to="/" className="hover:text-[#E63312]">Home</Link>
-          <span aria-hidden="true" className="text-neutral-400">›</span>
-          <span aria-current="page" className="font-semibold text-neutral-950">Saved Items</span>
+          <Link to="/" className="text-brand-muted transition-colors hover:text-brand-evergreen">Home</Link>
+          <span aria-hidden="true" className="text-brand-border">›</span>
+          <span aria-current="page" className="font-semibold text-brand-charcoal">Saved Items</span>
         </nav>
-        <div className="mb-6 mt-5 flex items-end justify-between border-b border-neutral-200 pb-4">
+        <div className="mb-6 mt-5 flex items-end justify-between border-b border-brand-border pb-4">
           <div>
-            <h1 className="text-2xl font-bold text-neutral-950 sm:text-3xl">Saved Items</h1>
+            <h1 className="text-2xl font-black tracking-tight text-brand-charcoal sm:text-3xl">Saved Items</h1>
             {!isLoading && !error && savedItems.length > 0 && (
               <p className="mt-1 text-sm text-neutral-500">
                 {savedItems.length} {savedItems.length === 1 ? "item" : "items"} saved
@@ -129,7 +129,7 @@ export default function SavedItems() {
             <p className="mb-4 text-neutral-600">{error}</p>
             <button
               onClick={handleRetry}
-              className="rounded-md border border-black px-6 py-2.5 text-sm font-bold transition-colors hover:bg-black hover:text-white"
+              className="rounded-control bg-brand-evergreen px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-evergreen-strong"
             >
               Try Again
             </button>
@@ -139,9 +139,9 @@ export default function SavedItems() {
             {savedItems.map((item) => (
               <div
                 key={item.id}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition-shadow hover:shadow-md"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow hover:shadow-card"
               >
-                <div className="relative aspect-square overflow-hidden bg-neutral-100">
+                <div className="relative aspect-square overflow-hidden bg-brand-cream">
                   <Link
                     to={`/products/${encodeURIComponent(item.id)}`}
                     aria-label={`View ${item.name}`}
@@ -168,7 +168,7 @@ export default function SavedItems() {
                     disabled={removingId === item.id}
                     aria-label={`Remove ${item.name} from saved items`}
                     aria-busy={removingId === item.id}
-                    className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#E63312] shadow-sm transition-colors hover:bg-neutral-100 disabled:cursor-wait disabled:opacity-50"
+                    className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-accent shadow-sm transition-colors hover:bg-brand-cream disabled:cursor-wait disabled:opacity-50"
                   >
                     <Heart className="h-5 w-5 fill-current" />
                   </button>
@@ -176,7 +176,7 @@ export default function SavedItems() {
                 <div className="flex flex-1 flex-col p-3">
                   <Link
                     to={`/products/${encodeURIComponent(item.id)}`}
-                    className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-neutral-900 hover:text-[#E63312]"
+                    className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-neutral-900 hover:text-brand-evergreen"
                   >
                     {item.name}
                   </Link>
@@ -185,7 +185,7 @@ export default function SavedItems() {
                   </span>
                   <button
                     onClick={() => handleAddToCart(item)}
-                    className="mt-3 w-full rounded bg-black px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#E63312]"
+                    className="mt-3 w-full rounded-control bg-brand-evergreen px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-brand-evergreen-strong"
                   >
                     Add to cart
                   </button>
@@ -195,8 +195,8 @@ export default function SavedItems() {
           </div>
         ) : (
           <div className="py-16 text-center sm:py-20">
-            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50">
-              <Heart className="h-10 w-10 text-neutral-400" />
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-brand-border bg-white">
+              <Heart className="h-10 w-10 text-brand-evergreen" />
             </div>
             <h2 className="mb-2 text-lg font-semibold text-neutral-950">
               No saved items yet
@@ -206,7 +206,7 @@ export default function SavedItems() {
             </p>
             <Link
               to="/"
-              className="inline-flex rounded-md bg-black px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#E63312]"
+              className="inline-flex rounded-control bg-brand-evergreen px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-evergreen-strong"
             >
               Start Shopping
             </Link>

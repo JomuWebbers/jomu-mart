@@ -362,9 +362,9 @@ export default function MyAccount() {
 
   return (
     <PageShell title="My Account" breadcrumb="MY ACCOUNT">
-      <div className="grid min-h-[560px] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm md:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="hidden border-r border-neutral-200 bg-neutral-50 md:block">
-          <div className="border-b border-neutral-200 p-5">
+      <div className="grid min-h-[560px] overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-card md:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="hidden border-r border-brand-border bg-brand-cream/60 md:block">
+          <div className="border-b border-brand-border p-5">
             <h2 className="font-bold text-neutral-950">My Account</h2>
             <p className="mt-1 break-all text-sm text-neutral-500">
               {authUser?.email || ""}
@@ -374,8 +374,8 @@ export default function MyAccount() {
             {navItems.map((group) => (
               <div key={group.section}>
                 <div className="mb-2 flex items-center gap-2 px-2">
-                  <group.icon className="h-4 w-4 text-neutral-500" />
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-neutral-500">
+                  <group.icon className="h-4 w-4 text-brand-evergreen" />
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-brand-muted">
                     {group.section}
                   </h3>
                 </div>
@@ -385,10 +385,10 @@ export default function MyAccount() {
                       key={item.id}
                       to={ACCOUNT_SECTION_PATHS[item.id as Tab]}
                       aria-current={tab === item.id ? "page" : undefined}
-                      className={`flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E63312] ${
+                      className={`flex min-h-10 items-center gap-2 rounded-control px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen ${
                         tab === item.id
-                          ? "bg-black font-semibold text-white"
-                          : "text-neutral-700 hover:bg-neutral-200"
+                          ? "bg-brand-evergreen font-semibold text-white shadow-sm"
+                          : "text-neutral-700 hover:bg-white"
                       }`}
                     >
                       {item.label}
@@ -396,8 +396,8 @@ export default function MyAccount() {
                         <span
                           className={`ml-auto rounded px-2 py-0.5 text-xs font-bold ${
                             tab === item.id
-                              ? "bg-white text-black"
-                              : "bg-neutral-200 text-neutral-700"
+                              ? "bg-white text-brand-evergreen"
+                              : "bg-brand-border text-neutral-700"
                           }`}
                         >
                           {pendingRatingsCount}
@@ -413,7 +413,7 @@ export default function MyAccount() {
 
         <div className="min-w-0">
           <nav
-            className="flex gap-2 overflow-x-auto border-b border-neutral-200 p-3 md:hidden"
+            className="flex gap-2 overflow-x-auto border-b border-brand-border bg-brand-cream/50 p-3 md:hidden"
             aria-label="Account sections"
           >
             {navItems.flatMap((group) =>
@@ -422,15 +422,15 @@ export default function MyAccount() {
                   key={item.id}
                   to={ACCOUNT_SECTION_PATHS[item.id as Tab]}
                   aria-current={tab === item.id ? "page" : undefined}
-                  className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E63312] ${
+                  className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen ${
                     tab === item.id
-                      ? "border-black bg-black text-white"
-                      : "border-neutral-200 text-neutral-700"
+                      ? "border-brand-evergreen bg-brand-evergreen text-white"
+                      : "border-brand-border bg-white text-neutral-700 hover:bg-brand-cream"
                   }`}
                 >
                   {item.label}
                   {item.id === "pending-ratings" && (
-                    <span className="rounded-full bg-[#E63312] px-1.5 py-0.5 text-[10px] text-white">
+                    <span className="rounded-full bg-brand-accent px-1.5 py-0.5 text-[10px] text-white">
                       {pendingRatingsCount}
                     </span>
                   )}
@@ -439,7 +439,7 @@ export default function MyAccount() {
             )}
           </nav>
 
-          <main className="min-w-0 p-4 sm:p-6 lg:p-8">
+          <main className="min-w-0 bg-white p-4 sm:p-6 lg:p-8">
             {tab === "account-information" && (
               userData ? (
                 <AccountInformation
@@ -621,14 +621,14 @@ function AccountInformation({
           minLength={field.name === "currentPassword" ? undefined : 6}
           required
           disabled={changingPassword}
-          className="block w-full rounded-md border border-neutral-300 px-3 py-2.5 pr-12 focus:border-black focus:outline-none focus:ring-1 focus:ring-black disabled:bg-neutral-50"
+          className="block w-full rounded-control border border-brand-border px-3 py-2.5 pr-12 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15 disabled:bg-neutral-50"
         />
         <button
           type="button"
           onClick={() => togglePasswordVisibility(field.name)}
           aria-label={`${visiblePasswords[field.name] ? "Hide" : "Show"} ${field.label.toLowerCase()}`}
           aria-pressed={visiblePasswords[field.name]}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-500 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#E63312]"
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-neutral-500 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-evergreen"
         >
           {visiblePasswords[field.name] ? (
             <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -641,9 +641,9 @@ function AccountInformation({
   );
 
   return (
-    <div className="max-w-2xl space-y-8">
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="border-b border-neutral-200 pb-4">
+    <div className="max-w-3xl space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-brand-border bg-brand-surface p-5 sm:p-6">
+        <div className="border-b border-brand-border pb-4">
           <h2 className="text-xl font-bold text-neutral-950">Account Information</h2>
           <p className="mt-1 text-sm text-neutral-600">
             Update your personal details and how we reach you.
@@ -658,7 +658,7 @@ function AccountInformation({
             name="firstName"
             value={form.firstName}
             onChange={handleChange}
-            className="block w-full rounded-md border border-neutral-300 px-3 py-2.5 focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+            className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
             required
           />
         </div>
@@ -671,7 +671,7 @@ function AccountInformation({
             name="lastName"
             value={form.lastName}
             onChange={handleChange}
-            className="block w-full rounded-md border border-neutral-300 px-3 py-2.5 focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+            className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
             required
           />
         </div>
@@ -683,7 +683,7 @@ function AccountInformation({
           value={form.email}
           readOnly
           aria-describedby="profile-email-help"
-          className="block w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-neutral-600"
+          className="block w-full rounded-control border border-brand-border bg-brand-cream/60 px-3 py-2.5 text-neutral-600"
           type="email"
         />
         <p id="profile-email-help" className="text-xs text-neutral-500">
@@ -697,14 +697,14 @@ function AccountInformation({
           name="phone"
           value={form.phone}
           onChange={handleChange}
-          className="block w-full rounded-md border border-neutral-300 px-3 py-2.5 focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+          className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
           type="tel"
         />
       </div>
       <button
         type="submit"
         disabled={saving}
-        className="rounded-md bg-black px-6 py-2.5 font-semibold text-white transition-colors hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-control bg-brand-evergreen px-6 py-2.5 font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving ? "Saving…" : "Save Changes"}
       </button>
@@ -712,7 +712,7 @@ function AccountInformation({
 
       <form
       onSubmit={handlePasswordSubmit}
-      className="space-y-5 border-t border-neutral-200 pt-6"
+      className="space-y-5 rounded-2xl border border-brand-border bg-brand-cream/40 p-5 sm:p-6"
       >
       <div>
         <h2 className="text-lg font-bold text-neutral-950">
@@ -728,7 +728,7 @@ function AccountInformation({
       <button
         type="submit"
         disabled={changingPassword}
-        className="rounded-md bg-black px-6 py-2.5 font-semibold text-white transition-colors hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-control bg-brand-evergreen px-6 py-2.5 font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
       >
         {changingPassword ? "Updating password…" : "Update Password"}
       </button>
@@ -797,7 +797,7 @@ function DeliveryAddress({
         <button
           type="button"
           onClick={onAdd}
-          className="rounded-md bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E63312]"
+          className="rounded-control bg-brand-evergreen px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong"
         >
           + Add Address
         </button>
@@ -822,7 +822,7 @@ function DeliveryAddress({
       {showAddressForm && (
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 bg-white p-4 border border-gray-300 rounded"
+          className="space-y-4 rounded-2xl border border-brand-border bg-brand-cream/40 p-4 sm:p-5"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -834,7 +834,7 @@ function DeliveryAddress({
                 name="label"
                 value={form.label}
                 onChange={handleChange}
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border bg-white px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
@@ -846,7 +846,7 @@ function DeliveryAddress({
                 name="address"
                 value={form.address}
                 onChange={handleChange}
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border bg-white px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                 required
               />
             </div>
@@ -859,7 +859,7 @@ function DeliveryAddress({
                 name="state"
                 value={form.state}
                 onChange={handleLocationChange}
-                className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border bg-white px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                 required
               >
                 {STATES.map((state) => (
@@ -876,7 +876,7 @@ function DeliveryAddress({
                 name="city"
                 value={form.city}
                 onChange={handleLocationChange}
-                className="block w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border bg-white px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                 required
               >
                 <option value="" disabled>Select city / local government</option>
@@ -897,7 +897,7 @@ function DeliveryAddress({
                 name="zip"
                 value={form.zip}
                 onChange={handleChange}
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border bg-white px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                 required
               />
             </div>
@@ -915,14 +915,14 @@ function DeliveryAddress({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-black px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-control bg-brand-evergreen px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
             >
               {editingAddress ? "Update" : "Save"}
             </button>
             <button
               type="button"
               onClick={() => setShowAddressForm(false)}
-              className="rounded-md border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-400 hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2"
+              className="rounded-control border border-brand-border bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-evergreen/30 focus-visible:ring-offset-2"
             >
               Cancel
             </button>
@@ -934,8 +934,8 @@ function DeliveryAddress({
           Loading delivery addresses…
         </p>
       ) : !error && addresses.length === 0 ? (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-5 py-16 text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#E63312] shadow-sm">
+        <div className="rounded-2xl border border-brand-border bg-brand-cream/50 px-5 py-16 text-center">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-white text-brand-evergreen shadow-card">
             <MapPin className="h-10 w-10" strokeWidth={1.5} aria-hidden="true" />
           </div>
           <h3 className="text-lg font-semibold text-neutral-950">
@@ -950,7 +950,7 @@ function DeliveryAddress({
           {addresses.map((addr) => (
             <article
               key={addr.id}
-              className="rounded-lg border border-neutral-200 bg-white p-4 sm:p-5"
+              className="rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm transition-shadow hover:shadow-card sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -976,7 +976,7 @@ function DeliveryAddress({
                   <button
                     type="button"
                     onClick={() => onSetDefault(addr.id)}
-                    className="text-sm font-semibold text-neutral-700 hover:text-[#E63312]"
+                    className="text-sm font-semibold text-brand-evergreen hover:text-brand-evergreen-strong"
                   >
                     Set as default
                   </button>
@@ -984,7 +984,7 @@ function DeliveryAddress({
                 <button
                   type="button"
                   onClick={() => onEdit(addr)}
-                  className="text-sm font-semibold text-neutral-700 hover:text-[#E63312]"
+                  className="text-sm font-semibold text-brand-evergreen hover:text-brand-evergreen-strong"
                 >
                   Edit
                 </button>
@@ -1076,7 +1076,7 @@ function PendingRatingsSection({
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex min-h-[420px] flex-col items-center justify-center rounded-lg border border-neutral-200 bg-white px-6 py-12 text-center">
+        <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl border border-brand-border bg-brand-cream/40 px-6 py-12 text-center">
           <div className="mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-amber-50 text-amber-500">
             <Star className="h-12 w-12" strokeWidth={1.5} aria-hidden="true" />
           </div>
@@ -1104,7 +1104,7 @@ function PendingRatingsSection({
             return (
               <article
                 key={item.productId}
-                className="grid gap-5 rounded-lg border border-neutral-200 bg-white p-5 sm:grid-cols-[112px_minmax(0,1fr)]"
+                className="grid gap-5 rounded-2xl border border-brand-border bg-brand-surface p-5 shadow-sm sm:grid-cols-[112px_minmax(0,1fr)]"
               >
                 <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-md bg-neutral-100">
                   {item.image ? (
@@ -1179,7 +1179,7 @@ function PendingRatingsSection({
                       required
                       rows={4}
                       placeholder="Share your experience with this product…"
-                      className="mt-1 block w-full rounded-md border border-neutral-300 p-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                      className="mt-1 block w-full rounded-control border border-brand-border p-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                     />
                     <p className="mt-1 text-right text-xs text-neutral-500">
                       {comment.length}/1500 characters
@@ -1189,7 +1189,7 @@ function PendingRatingsSection({
                     <button
                       type="submit"
                       disabled={submitting || rating === 0 || comment.trim().length < 10}
-                      className="rounded-md bg-black px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-control bg-brand-evergreen px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {submitting ? "Submitting…" : "Submit Review"}
                     </button>
@@ -1379,7 +1379,7 @@ function WalletView() {
       <h2 className="text-lg font-bold">My Wallet</h2>
       <section
         aria-label="Wallet balance"
-        className="relative max-w-md rounded-2xl bg-gradient-to-br from-fuchsia-800 to-pink-600 p-7 text-white shadow-sm"
+        className="relative max-w-md rounded-2xl bg-gradient-to-br from-brand-evergreen to-brand-evergreen-strong p-7 text-white shadow-card"
       >
         <button
           type="button"
@@ -1453,7 +1453,7 @@ function WalletView() {
             onClick={() => setActiveTab(id)}
             className={`inline-flex min-h-12 items-center gap-2 border-b-2 px-4 text-sm font-semibold transition-colors ${
               activeTab === id
-                ? "border-[#E63312] bg-rose-50 text-neutral-950"
+                ? "border-brand-evergreen bg-brand-cream text-brand-evergreen"
                 : "border-transparent text-neutral-500 hover:text-neutral-900"
             }`}
           >
@@ -1467,7 +1467,7 @@ function WalletView() {
         id="wallet-transactions-panel"
         role="tabpanel"
         aria-labelledby={`wallet-tab-${activeTab}`}
-        className="min-h-[420px] rounded-lg border border-neutral-200 bg-white px-6 py-8"
+        className="min-h-[420px] rounded-2xl border border-brand-border bg-brand-surface px-6 py-8"
       >
         {error ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center text-center" role="alert">
@@ -1546,7 +1546,7 @@ function WalletView() {
           </div>
         ) : transactions.length === 0 && activeTab === "all" ? (
           <div className="flex min-h-[360px] flex-col items-center justify-center text-center">
-            <div className="mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-neutral-50 text-neutral-300">
+            <div className="mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-brand-cream text-brand-muted/50">
               <FileText className="h-20 w-20" strokeWidth={1.6} aria-hidden="true" />
             </div>
             <h3 className="text-xl font-semibold text-neutral-950">
@@ -1584,7 +1584,7 @@ function WalletView() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="wallet-action-title"
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brand-border bg-brand-surface p-6 shadow-card"
           >
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -1622,7 +1622,7 @@ function WalletView() {
                   value={fundAmount}
                   onChange={(event) => setFundAmount(event.target.value)}
                   required
-                  className="w-full rounded-md border border-neutral-300 px-3 py-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                  className="w-full rounded-control border border-brand-border px-3 py-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                   placeholder="Enter amount (minimum ₦100)"
                 />
                 {fundingMessage && (
@@ -1631,7 +1631,7 @@ function WalletView() {
                 <button
                   type="submit"
                   disabled={processing}
-                  className="w-full rounded-md bg-black px-4 py-3 text-sm font-semibold text-white hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-control bg-brand-evergreen px-4 py-3 text-sm font-semibold text-white hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {processing ? "Preparing secure payment…" : "Continue to Paystack"}
                 </button>
@@ -1651,7 +1651,7 @@ function WalletView() {
                     value={payoutAmount}
                     onChange={(event) => setPayoutAmount(event.target.value)}
                     required
-                    className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                    className="mt-1 w-full rounded-control border border-brand-border px-3 py-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                     placeholder={`Available: ${formatAmount(balance ?? 0)}`}
                   />
                 </div>
@@ -1664,7 +1664,7 @@ function WalletView() {
                     value={bankName}
                     onChange={(event) => setBankName(event.target.value)}
                     required
-                    className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                    className="mt-1 w-full rounded-control border border-brand-border px-3 py-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                     placeholder="Enter bank name"
                   />
                 </div>
@@ -1680,7 +1680,7 @@ function WalletView() {
                     inputMode="numeric"
                     maxLength={10}
                     pattern="[0-9]{10}"
-                    className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                    className="mt-1 w-full rounded-control border border-brand-border px-3 py-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                     placeholder="Account number"
                   />
                 </div>
@@ -1695,7 +1695,7 @@ function WalletView() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     required
-                    className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-3 text-sm focus:border-[#E63312] focus:outline-none focus:ring-1 focus:ring-[#E63312]"
+                    className="mt-1 w-full rounded-control border border-brand-border px-3 py-3 text-sm focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
                     placeholder="Account password"
                   />
                 </div>
@@ -1705,7 +1705,7 @@ function WalletView() {
                 <button
                   type="submit"
                   disabled={processing}
-                  className="w-full rounded-md bg-black px-4 py-3 text-sm font-semibold text-white hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-control bg-brand-evergreen px-4 py-3 text-sm font-semibold text-white hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {processing ? "Submitting request…" : "Submit Payout Request"}
                 </button>
@@ -1797,9 +1797,9 @@ function VoucherView() {
             type="button"
             aria-pressed={activeFilter === filter.id}
             onClick={() => setActiveFilter(filter.id)}
-            className={`border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E63312] ${
+            className={`border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen ${
               activeFilter === filter.id
-                ? "border-black text-neutral-950"
+                ? "border-brand-evergreen text-brand-evergreen"
                 : "border-transparent text-neutral-500 hover:text-neutral-900"
             }`}
           >
@@ -1813,7 +1813,7 @@ function VoucherView() {
           {vouchers.map((voucher) => (
             <li
               key={voucher.code}
-              className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-brand-border bg-brand-surface p-5 shadow-sm"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1919,7 +1919,7 @@ function TrustedVendorView({
         </p>
       </header>
 
-      <section className="rounded-xl border border-neutral-200 bg-neutral-50 p-5">
+      <section className="rounded-2xl border border-brand-border bg-brand-cream/50 p-5">
         <h3 className="font-semibold text-neutral-950">What to expect</h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-5 text-neutral-700">
           <li>Submit accurate business and product-category information.</li>
@@ -1975,7 +1975,7 @@ function TrustedVendorView({
 
           <form
             onSubmit={submitApplication}
-            className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5"
+            className="space-y-5 rounded-2xl border border-brand-border bg-brand-surface p-5 sm:p-6"
           >
             <div>
               <h3 className="font-semibold text-neutral-950">
@@ -2002,7 +2002,7 @@ function TrustedVendorView({
                 required
                 minLength={2}
                 autoComplete="organization"
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
               />
             </div>
 
@@ -2017,13 +2017,13 @@ function TrustedVendorView({
                 {allCategories.map((category) => (
                   <label
                     key={category}
-                    className="flex items-start gap-2 rounded-md border border-neutral-200 p-3 text-sm text-neutral-700"
+                    className="flex items-start gap-2 rounded-control border border-brand-border p-3 text-sm text-neutral-700 transition-colors hover:bg-brand-cream/60"
                   >
                     <input
                       type="checkbox"
                       checked={categories.includes(category)}
                       onChange={() => toggleCategory(category)}
-                      className="mt-0.5 accent-black"
+                      className="mt-0.5 accent-brand-evergreen"
                     />
                     <span>{category}</span>
                   </label>
@@ -2052,7 +2052,7 @@ function TrustedVendorView({
                 required
                 placeholder="City, State"
                 autoComplete="street-address"
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
               />
             </div>
 
@@ -2072,7 +2072,7 @@ function TrustedVendorView({
                 required
                 rows={5}
                 placeholder="Tell us what you sell and about your experience serving customers."
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
               />
               <p className="text-right text-xs text-neutral-500">
                 {description.length}/1,000 characters
@@ -2095,14 +2095,14 @@ function TrustedVendorView({
                 maxLength={200}
                 placeholder="https://example.com"
                 autoComplete="url"
-                className="block w-full rounded-md border border-neutral-300 px-3 py-2.5"
+                className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || categories.length === 0}
-              className="rounded-md bg-black px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#E63312] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-control bg-brand-evergreen px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Submitting application…" : "Submit application"}
             </button>
