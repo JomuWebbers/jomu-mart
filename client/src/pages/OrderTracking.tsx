@@ -9,7 +9,6 @@ import {
 } from "react-leaflet";
 import {
   MicroLabel,
-  Divider,
   PageShell,
 } from "../components/wireframe-primitives";
 import { useAuth } from "../context/useAuth";
@@ -206,17 +205,38 @@ export default function OrderTracking() {
 
   if (notFound) {
     return (
-      <div className="p-10 text-center">
-        <p className="font-bold mb-4">Order not found.</p>
-        <Link to="/" className="underline font-bold">
-          Back to Home
-        </Link>
-      </div>
+      <PageShell title="Track Order" breadcrumb="HELP / TRACK ORDER">
+        <div className="mx-auto max-w-xl rounded-card border border-brand-border bg-brand-surface p-8 text-center shadow-card">
+          <PackageCheckIcon
+            aria-hidden="true"
+            className="mx-auto size-10 text-brand-muted"
+          />
+          <p className="mt-4 font-bold text-brand-charcoal">Order not found.</p>
+          <p className="mt-2 text-sm text-brand-muted">
+            Check the order ID and try again, or return to the store.
+          </p>
+          <Link
+            to="/"
+            className="mt-5 inline-flex rounded-control bg-brand-evergreen px-5 py-3 text-sm font-bold text-white hover:bg-brand-evergreen-strong"
+          >
+            Back to Home
+          </Link>
+        </div>
+      </PageShell>
     );
   }
 
   if (!order) {
-    return <div className="p-10 text-center font-bold">Loading order…</div>;
+    return (
+      <PageShell title="Track Order" breadcrumb="HELP / TRACK ORDER">
+        <p
+          className="rounded-card border border-brand-border bg-brand-surface p-8 text-center text-sm font-semibold text-brand-muted"
+          role="status"
+        >
+          Loading order…
+        </p>
+      </PageShell>
+    );
   }
 
   const currentStepIndex = STATUS_STEPS.indexOf(order.status);
@@ -230,15 +250,16 @@ export default function OrderTracking() {
       title="Track Order"
       breadcrumb={`Order #${order.id.slice(-8).toUpperCase()}`}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         {/* ── Live map ──────────────────────────────────────────── */}
-        <div className="lg:col-span-7">
+        <div className="space-y-4 lg:col-span-7">
+          <div className="overflow-hidden rounded-card border border-brand-border bg-brand-surface shadow-sm">
           {order.liveLocation ? (
             <MapContainer
               center={[order.liveLocation.lat, order.liveLocation.lng]}
               zoom={11}
               scrollWheelZoom={false}
-              className="h-72 md:h-[420px] w-full"
+              className="h-72 w-full md:h-[420px]"
             >
               <TileLayer
                 url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
@@ -266,87 +287,83 @@ export default function OrderTracking() {
               )}
             </MapContainer>
           ) : (
-            <div className="h-72 md:h-[420px] w-full bg-neutral-100 flex items-center justify-center">
+            <div className="flex h-72 w-full items-center justify-center bg-brand-surface px-6 text-center md:h-[420px]">
               <MicroLabel>
                 Tracking will appear once your order is out for delivery
               </MicroLabel>
             </div>
           )}
+          </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 mt-3 border border-black/15 p-3">
-            <MicroLabel>Delivery Partner</MicroLabel>
-            {order.deliveryPartner ? (
-              <>
-                <span className="text-[13px] font-bold">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-brand-border bg-brand-surface p-4 shadow-sm">
+            <div>
+              <MicroLabel>Delivery Partner</MicroLabel>
+              {order.deliveryPartner ? (
+                <p className="mt-1 text-sm font-bold text-brand-charcoal">
                   {order.deliveryPartner.name} —{" "}
                   {order.deliveryPartner.vehicleType || "Rider"}
-                </span>
-
-                <a
-                  href={`tel:${order.deliveryPartner.phone}`}
-                  className="text-[10px] uppercase font-bold underline"
-                >
-                  Call
-                </a>
-              </>
-            ) : (
-              <span className="text-[12px] text-neutral-400">
-                Not yet assigned
-              </span>
-            )}
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-brand-muted">Not yet assigned</p>
+              )}
+            </div>
+            {order.deliveryPartner ? (
+              <a
+                href={`tel:${order.deliveryPartner.phone}`}
+                className="rounded-control border border-brand-border px-4 py-2 text-sm font-bold text-brand-evergreen transition hover:bg-brand-cream"
+              >
+                Call partner
+              </a>
+            ) : null}
           </div>
         </div>
-      </div>
 
       {/* ── OTP + address + ETA ──────────────────────────────────────── */}
-      <div className="lg:col-span-5 space-y-6">
-        <Divider />
+      <div className="space-y-4 lg:col-span-5">
 
-        <div className="border-2 border-black p-4">
+        <div className="rounded-card border border-brand-border bg-brand-surface p-5 shadow-sm">
           <MicroLabel>Delivery Confirmation Code</MicroLabel>
-          <p className="text-[11px] text-neutral-500 font-medium mt-2 leading-relaxed">
+          <p className="mt-2 text-xs leading-5 text-brand-muted">
             Share this code with your delivery partner only when your order
             arrives, to confirm receipt.
           </p>
-          <div className="flex gap-2 mt-4">
+          <div className="mt-4 flex gap-2">
             {otpDigits.length > 0 ? (
               otpDigits.map((d, i) => (
                 <div
-                  key={i}
-                  className="w-12 h-14 border-2 border-black flex items-center justify-center text-[20px] font-black"
+                  key={`${i}-${d}`}
+                  className="flex size-12 items-center justify-center rounded-lg border border-brand-border bg-white text-xl font-black text-brand-evergreen sm:size-14"
                 >
                   {d}
                 </div>
               ))
             ) : (
-              <p className="text-[13px] text-neutral-400">
+              <p className="text-sm text-brand-muted">
                 OTP will be generated once a delivery partner is assigned.
               </p>
             )}
           </div>
         </div>
 
-        <Divider />
-
-        <div>
+        <div className="rounded-card border border-brand-border bg-brand-surface p-5 shadow-sm">
           <MicroLabel>Delivering To</MicroLabel>
-          <div className="border border-black/15 p-3 mt-2">
-            <p className="text-[13px] font-bold">
+          <div className="mt-3 border-t border-brand-border pt-3">
+            <p className="text-sm font-bold text-brand-charcoal">
               {order.shippingAddress.name}
             </p>
-            <p className="text-[12px] text-neutral-600">
+            <p className="mt-1 text-sm text-brand-muted">
               {order.shippingAddress.phone}
             </p>
-            <p className="text-[12px] text-neutral-600">
+            <p className="mt-1 text-sm leading-5 text-brand-muted">
               {order.shippingAddress.address}, {order.shippingAddress.city},{" "}
               {order.shippingAddress.state}
             </p>
           </div>
         </div>
 
-        <div>
+        <div className="rounded-card border border-brand-evergreen/20 bg-brand-evergreen/[0.05] p-5">
           <MicroLabel>Estimated Arrival</MicroLabel>
-          <p className="text-[16px] font-black mt-1">
+          <p className="mt-2 text-base font-black text-brand-charcoal">
             {order.status === "Delivered"
               ? "Delivered"
               : order.status === "Out for Delivery"
@@ -354,12 +371,16 @@ export default function OrderTracking() {
                 : "Will be confirmed once your order is out for delivery"}
           </p>
         </div>
+        </div>
       </div>
 
       {/* ── Delivery Progress — rounded, icon-based, current-step highlighted ── */}
-      <div className="mt-6">
+      <section className="mt-6 rounded-card border border-brand-border bg-brand-surface p-5 shadow-sm sm:p-7">
         <MicroLabel>Delivery Progress</MicroLabel>
-        <div className="mt-4 max-w-md">
+        <h2 className="mt-1 text-lg font-black text-brand-charcoal">
+          Order status
+        </h2>
+        <div className="mt-5 max-w-md">
           {STATUS_STEPS.map((step, i) => {
             const isComplete = i < currentStepIndex;
             const isCurrent = i === currentStepIndex;
@@ -370,32 +391,32 @@ export default function OrderTracking() {
               <div key={step} className="flex gap-4">
                 <div className="relative flex flex-col items-center">
                   {isCurrent && (
-                    <span className="absolute top-0 size-10 rounded-full bg-indigo-400 opacity-75 animate-ping" />
+                    <span className="absolute top-0 size-10 animate-ping rounded-full bg-brand-evergreen/30" />
                   )}
                   <div
                     className={`relative size-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                       isComplete || isCurrent
-                        ? "bg-indigo-600 text-white"
-                        : "bg-zinc-100 text-zinc-400"
+                        ? "bg-brand-evergreen text-white"
+                        : "bg-brand-cream text-brand-muted"
                     }`}
                   >
                     <Icon className="size-5" />
                   </div>
                   {!isLast && (
                     <div
-                      className={`w-0.5 flex-1 min-h-[36px] ${isComplete ? "bg-indigo-600" : "bg-zinc-200"}`}
+                      className={`w-0.5 min-h-[36px] flex-1 ${isComplete ? "bg-brand-evergreen" : "bg-brand-border"}`}
                     />
                   )}
                 </div>
 
                 <div className="pb-8">
                   <p
-                    className={`text-sm font-semibold ${isComplete || isCurrent ? "text-zinc-900" : "text-zinc-400"}`}
+                    className={`text-sm font-semibold ${isComplete || isCurrent ? "text-brand-charcoal" : "text-brand-muted"}`}
                   >
                     {step}
                   </p>
                   {order.statusHistory?.find((h) => h.status === step) && (
-                    <p className="text-xs text-zinc-400 mt-0.5">
+                    <p className="mt-0.5 text-xs text-brand-muted">
                       {new Date(
                         order.statusHistory.find((h) => h.status === step)!.at,
                       ).toLocaleString()}
@@ -406,7 +427,7 @@ export default function OrderTracking() {
             );
           })}
         </div>
-      </div>
+      </section>
     </PageShell>
   );
 }
