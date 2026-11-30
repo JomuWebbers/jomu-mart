@@ -304,21 +304,28 @@ export default function Homepage() {
   }, []);
 
   const [searchParams] = useSearchParams();
-  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
+  const q = (searchParams.get("q") ?? "").trim().toLocaleLowerCase();
+  const searchWords = q.split(/\s+/).filter(Boolean);
 
   const filtered = products.filter(
     (p) =>
-      (activeNav === "All" || p.category === activeNav) &&
-      (activeCollection === null ||
+      (q !== "" || activeNav === "All" || p.category === activeNav) &&
+      (q !== "" ||
+        activeCollection === null ||
         (activeCollection === "discounted" &&
           (p.originalPrice ?? 0) > p.price) ||
         (activeCollection === "limited-stock" &&
           p.stock != null &&
           p.stock > 0 &&
           p.stock <= 5)) &&
-      (q === "" ||
-        p.name.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)),
+      searchWords.every((word) =>
+        [
+          p.name,
+          p.category,
+          p.subcategory ?? "",
+          p.description ?? "",
+        ].some((field) => field.toLocaleLowerCase().includes(word)),
+      ),
   );
 
   // what happens when a tile is clicked: filter + jump to the product grid

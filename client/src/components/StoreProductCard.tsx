@@ -9,6 +9,8 @@ export type StoreProduct = {
   originalPrice?: number | null;
   image?: string | null;
   category: string;
+  subcategory?: string | null;
+  description?: string | null;
   stock?: number | null;
   rating?: number | null;
   reviewCount?: number | null;

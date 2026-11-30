@@ -5,14 +5,42 @@ import { AuthRequest } from "../middleware/authMiddleware";
 
 export const getProducts = async (req: Request, res: Response) => {
   try {
-    const { category } = req.query;
+    const category =
+      typeof req.query.category === "string" ? req.query.category.trim() : "";
+    const searchTerm =
+      typeof req.query.q === "string" ? req.query.q.trim() : "";
+
+    if (req.query.q !== undefined && typeof req.query.q !== "string") {
+      return res.status(400).json({ message: "Search query must be a single string" });
+    }
+    if (searchTerm.length > 120) {
+      return res.status(400).json({ message: "Search query must be 120 characters or fewer" });
+    }
+
+    const searchWords = searchTerm
+      .toLocaleLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
 
     const products = await prisma.product.findMany({
       where: {
         status: "approved",
-        ...(category ? { category: category as string } : {}),
+        ...(category ? { category } : {}),
+        ...(searchWords.length > 0
+          ? {
+              AND: searchWords.map((word) => ({
+                OR: [
+                  { name: { contains: word, mode: "insensitive" as const } },
+                  { category: { contains: word, mode: "insensitive" as const } },
+                  { subcategory: { contains: word, mode: "insensitive" as const } },
+                  { description: { contains: word, mode: "insensitive" as const } },
+                ],
+              })),
+            }
+          : {}),
       },
       orderBy: { createdAt: "desc" },
+      ...(searchWords.length > 0 ? { take: 8 } : {}),
     });
 
     res.json(products);

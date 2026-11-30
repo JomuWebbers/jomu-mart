@@ -1,16 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { MicroLabel } from "./wireframe-primitives";
 import { useCart } from "../context/useCart";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
+import { apiRequest } from "../lib/api";
 import ChatWidget from "./ChatWidget";
 import { CATEGORIES, CATEGORY_NAMES } from "../data/categories";
 import SellerWallet from "./SellerWallet";
 import TrustedVendorRequest from "./TrustedVendorRequest";
 import MobileDrawer from "./MobileDrawer";
 import { useSavedItems } from "../context/useSavedItems";
-import { ShoppingCart } from "lucide-react";
+import { Search, ShoppingCart } from "lucide-react";
+
+type SearchSuggestion = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  image?: string | null;
+  images?: string[];
+};
 
 export default function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -23,12 +33,146 @@ export default function Layout() {
   const { savedCount } = useSavedItems();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const urlSearchTerm = new URLSearchParams(location.search).get("q") ?? "";
+  const [searchState, setSearchState] = useState({
+    locationKey: location.key,
+    term: urlSearchTerm,
+    open: false,
+  });
+  if (searchState.locationKey !== location.key) {
+    setSearchState({ locationKey: location.key, term: urlSearchTerm, open: false });
+  }
+  const searchTerm = searchState.term;
+  const searchOpen = searchState.open;
+  const setSearchTerm = (term: string) =>
+    setSearchState((current) => ({ ...current, term }));
+  const setSearchOpen = (open: boolean) =>
+    setSearchState((current) => ({ ...current, open }));
+  const [searchResult, setSearchResult] = useState<{
+    query: string;
+    products: SearchSuggestion[];
+    error: boolean;
+  }>({ query: "", products: [], error: false });
+  const searchQuery = searchTerm.trim();
+  const currentSearchResult =
+    searchResult.query === searchQuery ? searchResult : null;
+  const searchSuggestions = currentSearchResult?.products ?? [];
+  const searchSuggestionsError = currentSearchResult?.error ?? false;
+  const searchSuggestionsLoading =
+    searchOpen && searchQuery.length >= 2 && currentSearchResult === null;
   const returnFocusToMobileMenu = useCallback(
     () => mobileMenuButtonRef.current?.focus(),
     [],
   );
+
+  useEffect(() => {
+    if (!searchOpen || searchQuery.length < 2) return;
+
+    let cancelled = false;
+    const timeoutId = window.setTimeout(() => {
+      apiRequest(`/products?q=${encodeURIComponent(searchQuery)}`)
+        .then((products: SearchSuggestion[]) => {
+          if (cancelled) return;
+          setSearchResult({
+            query: searchQuery,
+            products: products.slice(0, 6),
+            error: false,
+          });
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setSearchResult({ query: searchQuery, products: [], error: true });
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [searchOpen, searchQuery]);
+
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchTerm.trim();
+    setSearchTerm(query);
+    setSearchOpen(false);
+    setActiveNav("All");
+    navigate(query ? `/?q=${encodeURIComponent(query)}` : "/");
+  };
+
+  const renderSearchSuggestions = (id: string) => {
+    if (!searchOpen || searchTerm.trim().length < 2) return null;
+
+    return (
+      <div
+        id={id}
+        className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-brand-border bg-white shadow-xl"
+        role="region"
+        aria-label="Product suggestions"
+      >
+        {searchSuggestionsError ? (
+          <p className="px-4 py-3 text-sm text-red-700" role="status">
+            Suggestions could not load. Press Search to view results.
+          </p>
+        ) : searchSuggestionsLoading ? (
+          <p className="px-4 py-3 text-sm text-brand-muted" role="status">
+            Searching products…
+          </p>
+        ) : searchSuggestions.length > 0 ? (
+          <>
+            {searchSuggestions.map((product) => (
+              <Link
+                key={product.id}
+                to={`/products/${product.id}`}
+                onClick={() => setSearchOpen(false)}
+                className="flex items-center gap-3 border-b border-brand-border px-3 py-2.5 last:border-0 hover:bg-brand-cream focus-visible:bg-brand-cream focus-visible:outline-none"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand-cream">
+                  {product.image || product.images?.[0] ? (
+                    <img
+                      src={product.image ?? product.images?.[0]}
+                      alt=""
+                      className="size-full object-contain"
+                    />
+                  ) : (
+                    <Search aria-hidden="true" className="size-4 text-brand-muted" />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-brand-charcoal">
+                    {product.name}
+                  </span>
+                  <span className="block truncate text-xs text-brand-muted">
+                    {product.category}
+                  </span>
+                </span>
+                <span className="shrink-0 text-sm font-bold text-brand-charcoal">
+                  ₦{Number(product.price).toLocaleString("en-NG")}
+                </span>
+              </Link>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(false);
+                setActiveNav("All");
+                navigate(`/?q=${encodeURIComponent(searchTerm.trim())}`);
+              }}
+              className="w-full bg-brand-cream px-4 py-2.5 text-left text-xs font-bold text-brand-evergreen hover:bg-brand-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-evergreen"
+            >
+              See all results for “{searchTerm.trim()}”
+            </button>
+          </>
+        ) : (
+          <p className="px-4 py-3 text-sm text-brand-muted" role="status">
+            No matching products. Press Search to see all results.
+          </p>
+        )}
+      </div>
+    );
+  };
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -157,27 +301,38 @@ export default function Layout() {
             🏪 Jomu Mart Outlets
           </span>
 
-          <form
-            className="hidden lg:flex flex-1 min-w-0 overflow-hidden rounded-control border border-brand-border bg-white focus-within:border-brand-evergreen focus-within:ring-2 focus-within:ring-brand-evergreen/10"
-            onSubmit={(e) => {
-              e.preventDefault();
-              navigate(
-                searchTerm.trim() ? `/?q=${encodeURIComponent(searchTerm.trim())}` : "/"
-              );
-            }}
-          >
-         
-            <input
-              type="text"
-              placeholder="Search products, brands and categories…"
-              className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm outline-none"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            <button type="submit" className="shrink-0 bg-brand-evergreen px-6 py-2.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-brand-evergreen-strong">
-              Search
-            </button>
-          </form>
+          <div className="relative hidden min-w-0 flex-1 lg:block">
+            <form
+              role="search"
+              className="flex overflow-hidden rounded-control border border-brand-border bg-white focus-within:border-brand-evergreen focus-within:ring-2 focus-within:ring-brand-evergreen/10"
+              onSubmit={submitSearch}
+            >
+              <input
+                type="search"
+                aria-label="Search products"
+                aria-controls="desktop-product-suggestions"
+                aria-expanded={searchOpen && searchTerm.trim().length >= 2}
+                placeholder="Search products and categories…"
+                maxLength={120}
+                className="min-w-0 flex-1 bg-transparent px-4 py-2.5 text-sm outline-none"
+                value={searchTerm}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") setSearchOpen(false);
+                }}
+              />
+              <button
+                type="submit"
+                aria-label="Submit product search"
+                className="flex shrink-0 items-center gap-2 bg-brand-evergreen px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-brand-evergreen-strong"
+              >
+                <Search aria-hidden="true" className="size-4" />
+                Search
+              </button>
+            </form>
+            {renderSearchSuggestions("desktop-product-suggestions")}
+          </div>
 
             <div className="relative group hidden xl:block shrink-0">
               <button
@@ -410,25 +565,37 @@ export default function Layout() {
 
         </div>
 
-        <div className="mx-auto mt-3 flex max-w-[1120px] overflow-hidden rounded-control border border-brand-border bg-white focus-within:border-brand-evergreen focus-within:ring-2 focus-within:ring-brand-evergreen/10 lg:hidden">
-            <form
-              className="flex flex-1"
-              onSubmit={(e) => {
-                e.preventDefault();
-                navigate(searchTerm.trim() ? `/?q=${encodeURIComponent(searchTerm.trim())}` : "/");
+        <div className="relative mx-auto mt-3 max-w-[1120px] lg:hidden">
+          <form
+            role="search"
+            className="flex overflow-hidden rounded-control border border-brand-border bg-white focus-within:border-brand-evergreen focus-within:ring-2 focus-within:ring-brand-evergreen/10"
+            onSubmit={submitSearch}
+          >
+            <input
+              type="search"
+              aria-label="Search products"
+              aria-controls="mobile-product-suggestions"
+              aria-expanded={searchOpen && searchTerm.trim().length >= 2}
+              placeholder="Search products and categories…"
+              maxLength={120}
+              className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm outline-none"
+              value={searchTerm}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setSearchOpen(false);
               }}
+            />
+            <button
+              type="submit"
+              aria-label="Submit product search"
+              className="flex shrink-0 items-center gap-1.5 bg-brand-evergreen px-4 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-brand-evergreen-strong"
             >
-          <input
-            type="text"
-            placeholder="Search products…"
-            className="flex-1 px-3 py-2 text-sm outline-none bg-transparent"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <button type="submit" className="shrink-0 bg-brand-evergreen px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white transition-colors hover:bg-brand-evergreen-strong">
-            Go
-          </button>
+              <Search aria-hidden="true" className="size-4" />
+              Search
+            </button>
           </form>
+          {renderSearchSuggestions("mobile-product-suggestions")}
         </div>
 
         {/* Old mobile panel removed — replaced by MobileDrawer */}
