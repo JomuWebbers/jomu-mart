@@ -203,7 +203,7 @@ export default function SellProduct() {
 
   if (!user) {
     return (
-      <PageShell title="Sell on Jomu Mart" breadcrumb="SELLER CENTRE">
+      <PageShell title="Sell on ICOMSE" breadcrumb="SELLER CENTRE">
         <div className="max-w-2xl rounded-2xl border border-brand-border bg-brand-surface p-6 shadow-card md:p-10">
           <p className="text-sm text-brand-muted">Sign in or create an account to submit a product listing.</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -216,7 +216,7 @@ export default function SellProduct() {
   }
 
   return (
-    <PageShell title="Sell on Jomu Mart" breadcrumb="SELLER CENTRE / NEW LISTING">
+    <PageShell title="Sell on ICOMSE" breadcrumb="SELLER CENTRE / NEW LISTING">
       <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="min-w-0">
         <div className="mb-6 flex items-center gap-3 rounded-2xl border border-brand-border bg-brand-surface p-4 sm:p-5" aria-label={`Step ${step} of 2`}>
@@ -324,10 +324,10 @@ export default function SellProduct() {
             </div>
 
             <fieldset>
-              <legend className={`${labelClass} mb-3`}>Getting the item to Jomu Mart</legend>
+              <legend className={`${labelClass} mb-3`}>Getting the item to ICOMSE</legend>
               <div className="grid gap-3 md:grid-cols-2">
                 {([
-                  ["dropoff", "I will drop it off", "You bring the item to the Jomu Mart warehouse for your state."],
+                  ["dropoff", "I will drop it off", "You bring the item to the ICOMSE warehouse for your state."],
                   ["pickup", "Arrange a pickup", "We arrange collection from your address before the customer delivery."],
                 ] as const).map(([value, title, description]) => (
                   <label key={value} className={`cursor-pointer rounded-xl border p-4 transition-colors ${form.fulfillmentMethod === value ? "border-brand-evergreen bg-brand-cream/70" : "border-brand-border hover:border-brand-evergreen/50"}`}>

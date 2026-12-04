@@ -82,7 +82,7 @@ export default function ChatWidget() {
             <Chat client={client} theme="str-chat__theme-light">
               <Channel channel={channel}>
                 <Window>
-                  <ChannelHeader title="Jomu Mart Support" />
+                  <ChannelHeader title="ICOMSE Support" />
                   <MessageList />
                   <MessageComposer />
                 </Window>

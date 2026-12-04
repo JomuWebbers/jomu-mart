@@ -254,7 +254,7 @@ export default function ProductFormModal({
                 />
                 <span>
                   <span className="block font-semibold text-emerald-950">
-                    Approve for JomuMartNow same-day delivery
+                    Approve for ICOMSE same-day delivery
                   </span>
                   <span className="mt-1 block text-xs leading-5 text-emerald-800">
                     Only enable after confirming this product is serviceable for

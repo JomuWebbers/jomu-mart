@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 5000
 // of hardcoding a second copy that can silently drift out of date.
 const allowedOrigins = [
   'http://localhost:5173',
-  // Deployed client origin after the brand rename to Jomu Mart.
+  // Primary deployed client origin.
   'https://jomu-mart-five.vercel.app',
   // The pre-rename client origin, kept deliberately even though the app is now
   // served from jomu-mart-five.vercel.app. Normally the browser follows the old
@@ -55,7 +55,7 @@ app.use(cors({
 app.use(express.json())
 
 app.get("/", (req, res) => {
-  res.send("Welcome to Jomu Mart Server!");
+  res.send("Welcome to ICOMSE Server!");
 });
 
 

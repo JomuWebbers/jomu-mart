@@ -99,7 +99,7 @@ export default function StoreProductCard({
           </span>
           {product.sameDayDeliveryApproved && (
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold text-emerald-800">
-              JomuMartNow
+              Same-day delivery
             </span>
           )}
         </div>

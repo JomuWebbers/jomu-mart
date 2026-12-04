@@ -127,7 +127,7 @@ export default function SellerStore() {
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-brand-muted">On Jomu Mart since {memberSince}</p>
+            <p className="mt-1 text-sm text-brand-muted">On ICOMSE since {memberSince}</p>
             {seller.trustedVendorLocation && (
               <p className="mt-2 flex items-center gap-1.5 text-sm text-brand-muted">
                 <MapPin aria-hidden="true" className="size-4 shrink-0" />

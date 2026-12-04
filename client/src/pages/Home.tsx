@@ -156,7 +156,7 @@ type SideCampaign = {
 
 const SIDE_CAMPAIGNS: SideCampaign[] = [
   {
-    eyebrow: "Jomu Mart · Brand Day",
+    eyebrow: "ICOMSE · Brand Day",
     title: "Tech finds. Smarter buys.",
     description:
       "Explore laptops, phones, and accessories from marketplace sellers.",
@@ -167,7 +167,7 @@ const SIDE_CAMPAIGNS: SideCampaign[] = [
     icon: Smartphone,
   },
   {
-    eyebrow: "Fresh on Jomu Mart",
+    eyebrow: "Fresh on ICOMSE",
     title: "Meet your next favorite.",
     description:
       "Discover new finds for your home, wardrobe, and everyday life.",
@@ -177,7 +177,7 @@ const SIDE_CAMPAIGNS: SideCampaign[] = [
     icon: Sparkles,
   },
   {
-    eyebrow: "Grow with Jomu Mart",
+    eyebrow: "Grow with ICOMSE",
     title: "Your business belongs here.",
     description:
       "Bring your products online and connect with shoppers across Nigeria.",
@@ -258,7 +258,7 @@ function SideCampaignBanner({
         </button>
       </div>
       <p className="relative mt-5 text-[8px] font-bold uppercase tracking-[0.2em] text-white">
-        Jomu Mart
+        ICOMSE
       </p>
     </div>
   );
@@ -823,11 +823,11 @@ export default function Homepage() {
           collectionsError,
         )}
         {renderCuratedSection(
-          "Same Day Delivery (JomuMartNow)",
+          "Same-day Delivery",
           "Admin-approved for eligible service areas",
           "same-day",
           sameDayProducts,
-          "No JomuMartNow-approved products are available right now.",
+          "No products approved for same-day delivery are available right now.",
           loading,
           loadError,
         )}
@@ -1057,11 +1057,11 @@ export default function Homepage() {
                 className="font-black uppercase leading-none block mb-3"
                 style={{ fontSize: 24, letterSpacing: "-0.05em" }}
               >
-                Jomu Mart
+                ICOMSE
               </span>
-              <p className="text-[12px] text-neutral-400 leading-relaxed font-medium max-w-sm">
-                Nigeria's largest online marketplace. Fast delivery and buyer
-                protection guaranteed across all 36 states.
+              <p className="text-[12px] text-neutral-300 leading-relaxed font-medium max-w-sm">
+                Internet Commerce for Small and Medium Enterprises — helping
+                businesses list products and reach more customers online.
               </p>
               <div className="flex items-center gap-2 mt-6">
                 {["APP STORE", "GOOGLE PLAY"].map((s) => (
@@ -1129,7 +1129,7 @@ export default function Homepage() {
           {/* Bottom — stacked on mobile */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <MicroLabel className="!text-[#F4C86A]">
-              © 2026 Jomu Mart. All Rights Reserved.
+              © 2026 ICOMSE. All Rights Reserved.
             </MicroLabel>
             <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
               {[

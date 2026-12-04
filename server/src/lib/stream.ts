@@ -26,7 +26,7 @@ export function streamUserId(userId: string) {
 }
 
 export function streamDisplayName(role: string, name: string) {
-  return role === "admin" ? `Support · ${name}` : name;
+  return role === "admin" ? "ICOMSE Support" : name;
 }
 
 /** Identity prefix used before the Naija Mart -> Jomu Mart rename. */

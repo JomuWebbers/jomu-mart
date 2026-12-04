@@ -626,7 +626,7 @@ export default function ProductDetail() {
                   <p className="text-sm font-semibold">Delivery</p>
                   {product.sameDayDeliveryApproved && (
                     <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-                      JomuMartNow eligible in select service areas
+                      Same-day delivery available in select service areas
                     </p>
                   )}
                   <p className="mt-1 text-xs leading-5 text-brand-muted">
@@ -696,7 +696,7 @@ export default function ProductDetail() {
                     {sellerName}
                   </p>
                   <p className="mt-0.5 text-sm text-brand-muted">
-                    On Jomu Mart since {sellerMemberSince}
+                    On ICOMSE since {sellerMemberSince}
                   </p>
                 </div>
               </div>

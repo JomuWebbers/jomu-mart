@@ -41,9 +41,9 @@ const sendPasswordResetEmail = async (
     body: JSON.stringify({
       from,
       to: [email],
-      subject: 'Reset your Jomu Mart password',
-      html: `<p>Hello ${escapeHtml(name)},</p><p>We received a request to reset the password for your Jomu Mart account. Use the link below within one hour to choose a new password:</p><p><a href="${resetUrl}">Reset your password</a></p><p>If you did not request this, you can ignore this email. Your password will not change.</p>`,
-      text: `Hello ${name},\n\nWe received a request to reset the password for your Jomu Mart account. Use this link within one hour to choose a new password:\n${resetUrl}\n\nIf you did not request this, you can ignore this email. Your password will not change.`,
+      subject: 'Reset your ICOMSE password',
+      html: `<p>Hello ${escapeHtml(name)},</p><p>We received a request to reset the password for your ICOMSE account. Use the link below within one hour to choose a new password:</p><p><a href="${resetUrl}">Reset your password</a></p><p>If you did not request this, you can ignore this email. Your password will not change.</p>`,
+      text: `Hello ${name},\n\nWe received a request to reset the password for your ICOMSE account. Use this link within one hour to choose a new password:\n${resetUrl}\n\nIf you did not request this, you can ignore this email. Your password will not change.`,
     }),
     signal: AbortSignal.timeout(10_000),
   })

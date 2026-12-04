@@ -78,7 +78,7 @@ export default function Register() {
     <main className="flex min-h-screen flex-col items-center bg-[#F3F4F6] px-4 py-8 text-[#111111] sm:py-12">
       <Link
         to="/"
-        aria-label="Jomu Mart home"
+        aria-label="ICOMSE home"
         className="mb-8 text-2xl font-black tracking-tight focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C86A] sm:mb-10 sm:text-3xl"
       >
         Jomu <span className="text-[#14532D]">Mart</span>
@@ -88,7 +88,7 @@ export default function Register() {
         <header className="border-b border-[#E5E7EB] px-6 py-5 text-center sm:px-8">
           <h1 className="text-2xl font-bold tracking-tight">Create Account</h1>
           <p className="mt-1 text-sm text-[#64748B]">
-            Join Jomu Mart to shop and sell across Nigeria
+            Join ICOMSE to shop and sell across Nigeria
           </p>
         </header>
 

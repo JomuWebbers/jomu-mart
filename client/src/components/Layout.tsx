@@ -205,10 +205,10 @@ export default function Layout() {
   { label: "Help Centre", to: "/help" },
   { label: "Contact Us", to: "/help#contact" },
   { label: "Track My Order", to: "/track-order" },
-  { label: "Jomu Mart Return Policy", to: "/help" },
+  { label: "ICOMSE Return Policy", to: "/help" },
   { label: "FAQs", to: "/help#faqs" },
-  { label: "Jomu Mart Outlets", to: "#", comingSoon: true },
-  { label: "Sell on Jomu Mart", to: "/sell" },
+  { label: "ICOMSE Outlets", to: "#", comingSoon: true },
+  { label: "Sell on ICOMSE", to: "/sell" },
 ];
 
   const handleLogout = () => {
@@ -251,7 +251,7 @@ export default function Layout() {
             className="font-black uppercase leading-none"
             style={{ fontSize: 18, letterSpacing: "-0.05em" }}
           >
-            Jomu Mart
+            ICOMSE
           </Link>
           <span className="flex-1" />
           <Link to={user ? (user.role === "admin" ? "/admin" : "/my-account") : "/login"} className="text-[13px] font-bold hover:text-brand-evergreen">
@@ -280,9 +280,9 @@ export default function Layout() {
               className="font-black uppercase leading-none"
               style={{ fontSize: 24, letterSpacing: "-0.05em" }}
             >
-              Jomu Mart
+              ICOMSE
             </span>
-            <MicroLabel>Nigeria's Marketplace</MicroLabel>
+            <MicroLabel>Commerce for Small &amp; Medium Enterprises</MicroLabel>
           </Link>
 
           {user?.role !== "admin" && (
@@ -290,7 +290,7 @@ export default function Layout() {
               to="/sell"
               className="hidden xl:block shrink-0 text-[11px] tracking-[0.15em] uppercase font-semibold text-brand-evergreen hover:text-brand-evergreen-strong"
             >
-              🏷 Sell on Jomu Mart
+              🏷 Sell on ICOMSE
             </Link>
           )}
 
@@ -298,7 +298,7 @@ export default function Layout() {
             title="Coming soon"
             className="hidden shrink-0 text-[11px] tracking-[0.15em] uppercase font-semibold opacity-50 cursor-not-allowed select-none"
           >
-            🏪 Jomu Mart Outlets
+            🏪 ICOMSE Outlets
           </span>
 
           <div className="relative hidden min-w-0 flex-1 lg:block">

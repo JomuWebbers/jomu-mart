@@ -37,7 +37,7 @@ const FAQs = [
   {
     question: "How can I contact support?",
     answer:
-      "Customers who are signed in can message the Jomu Mart support team using the support chat.",
+      "Customers who are signed in can message the ICOMSE support team using the support chat.",
     link: "#contact",
     linkLabel: "Contact support",
   },
@@ -65,7 +65,7 @@ const HELP_TOPICS = [
   {
     id: "contact",
     label: "Contact support",
-    description: "Get in touch with the Jomu Mart support team.",
+    description: "Get in touch with the ICOMSE support team.",
     icon: MessageCircle,
   },
 ];
@@ -116,7 +116,7 @@ export default function HelpCenter() {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-white/90">
               <LifeBuoy aria-hidden="true" className="size-4" />
-              Jomu Mart Support
+              ICOMSE Support
             </span>
             <h2 className="mt-5 text-3xl font-black tracking-tight sm:text-4xl">
               How can we help?

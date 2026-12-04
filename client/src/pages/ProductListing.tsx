@@ -21,7 +21,7 @@ const PAGE_SIZE = 40;
 const COLLECTION_TITLES: Record<string, string> = {
   "best-selling": "Best Selling Products",
   trending: "Now Trending: Buy Them",
-  "same-day": "Same Day Delivery (JomuMartNow)",
+  "same-day": "Same-day Delivery",
   "todays-deals": "Today's Deals - Unbeatable Prices",
   "new-arrivals": "New Arrivals",
 };
@@ -449,7 +449,7 @@ export default function ProductListing() {
 
           {collection === "same-day" && (
             <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              Showing products approved for JomuMartNow. Same-day service is
+              Showing products approved for same-day delivery. Service is
               available only in eligible delivery areas.
             </p>
           )}
@@ -493,7 +493,7 @@ export default function ProductListing() {
               </h3>
               <p className="mt-2 text-sm text-brand-muted">
                 {collection === "same-day"
-                  ? "There are no approved JomuMartNow products available right now."
+                  ? "There are no approved same-day delivery products available right now."
                   : needsSalesData
                     ? "No completed orders have qualified products for this collection yet."
                     : "Try changing the category, search, or price filters."}

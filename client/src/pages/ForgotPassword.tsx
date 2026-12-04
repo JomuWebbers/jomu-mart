@@ -34,7 +34,7 @@ export default function ForgotPassword() {
     <main className="flex min-h-screen flex-col items-center bg-[#F3F4F6] px-4 py-8 text-[#111111] sm:py-12">
       <Link
         to="/"
-        aria-label="Jomu Mart home"
+        aria-label="ICOMSE home"
         className="mb-8 text-2xl font-black tracking-tight focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4C86A] sm:mb-10 sm:text-3xl"
       >
         Jomu <span className="text-[#14532D]">Mart</span>

@@ -28,8 +28,8 @@ const UTILITY_LINKS: { label: string; to: string; soon?: boolean }[] = [
   { label: "Pending Reviews", to: "/my-account/pending-ratings" },
   { label: "Saved Items", to: "/saved-items" },
   { label: "Track Orders", to: "/track-order" },
-  { label: "Sell on Jomu Mart", to: "/sell" },
-  { label: "Jomu Mart Outlets", to: "#", soon: true },
+  { label: "Sell on ICOMSE", to: "/sell" },
+  { label: "ICOMSE Outlets", to: "#", soon: true },
 ];
 
 export default function MobileDrawer({
@@ -109,7 +109,7 @@ export default function MobileDrawer({
             className="font-black uppercase leading-none"
             style={{ fontSize: 18, letterSpacing: "-0.05em" }}
           >
-            Jomu Mart
+            ICOMSE
           </Link>
           <button
             onClick={onClose}
