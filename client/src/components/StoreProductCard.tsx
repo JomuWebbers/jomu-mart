@@ -1,12 +1,14 @@
 import { Heart, ImageIcon, ShoppingCart, Star, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { fmt, pct } from "./wireframe-helpers";
+import type { BulkPriceTier } from "../types/bulkPricing";
 
 export type StoreProduct = {
   id: string;
   name: string;
   price: number;
   originalPrice?: number | null;
+  bulkPricing?: BulkPriceTier[] | null;
   image?: string | null;
   category: string;
   subcategory?: string | null;
@@ -120,6 +122,11 @@ export default function StoreProductCard({
             </span>
           )}
         </div>
+        {(product.bulkPricing?.length ?? 0) > 0 && (
+          <p className="text-[11px] font-semibold text-brand-evergreen">
+            Bulk prices available
+          </p>
+        )}
 
         <div className="mt-1 flex min-h-5 items-center gap-1 text-xs text-brand-muted">
           {rating > 0 ? (

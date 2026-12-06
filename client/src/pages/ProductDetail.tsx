@@ -18,6 +18,10 @@ import { saveBuyNow } from "../lib/buyNow";
 import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { useSavedItems } from "../context/useSavedItems";
+import {
+  getUnitPrice,
+  type BulkPriceTier,
+} from "../types/bulkPricing";
 
 type Product = {
   id: string;
@@ -25,6 +29,7 @@ type Product = {
   description?: string | null;
   price: number;
   originalPrice?: number | null;
+  bulkPricing?: BulkPriceTier[] | null;
   image: string;
   images?: string[] | null;
   category: string;
@@ -283,6 +288,14 @@ export default function ProductDetail() {
   const isOwnListing = user?.id === product.sellerId;
   const outOfStock = product.stock != null && product.stock <= 0;
   const maxQty = product.stock != null ? Math.max(product.stock, 1) : 99;
+  const activeBulkTier = product.bulkPricing
+    ?.filter((tier) => qty >= tier.minQuantity)
+    .sort((a, b) => b.minQuantity - a.minQuantity)[0];
+  const selectedUnitPrice = getUnitPrice(
+    product.price,
+    product.bulkPricing,
+    qty,
+  );
   const reviewCount = product.reviewCount || 0;
   const rating = product.rating || 0;
   const hasDiscount =
@@ -367,6 +380,7 @@ export default function ProductDetail() {
         id: currentProduct.id,
         name: currentProduct.name,
         price: currentProduct.price,
+        bulkPricing: currentProduct.bulkPricing ?? [],
         image: activeImage || currentProduct.image,
         sellerId: currentProduct.sellerId,
       },
@@ -431,6 +445,7 @@ export default function ProductDetail() {
       id: currentProduct.id,
       name: currentProduct.name,
       price: currentProduct.price,
+      bulkPricing: currentProduct.bulkPricing ?? [],
       image: activeImage || currentProduct.image,
       sellerId: currentProduct.sellerId,
       qty: clampedQty,
@@ -550,8 +565,17 @@ export default function ProductDetail() {
           </div>
 
           <div className="mt-5 flex flex-wrap items-baseline gap-3">
-            <span className="text-3xl font-black text-brand-charcoal">{fmt(product.price)}</span>
-            {hasDiscount && (
+            <span className="text-3xl font-black text-brand-charcoal">{fmt(selectedUnitPrice)}</span>
+            {activeBulkTier ? (
+              <>
+                <span className="text-sm text-brand-muted line-through">
+                  {fmt(product.price)}
+                </span>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">
+                  Bulk price · {activeBulkTier.minQuantity}+ units
+                </span>
+              </>
+            ) : hasDiscount ? (
               <>
                 <span className="text-sm text-brand-muted line-through">
                   {fmt(product.originalPrice!)}
@@ -560,7 +584,7 @@ export default function ProductDetail() {
                   Save {fmt(product.originalPrice! - product.price)} ({pct(product.price, product.originalPrice!)}%)
                 </span>
               </>
-            )}
+            ) : null}
           </div>
           {product.negotiable === "yes" && (
             <p className="mt-2 text-sm font-semibold">Price is negotiable</p>
@@ -586,6 +610,29 @@ export default function ProductDetail() {
               >+</button>
             </div>
           </div>
+
+          {(product.bulkPricing?.length ?? 0) > 0 && (
+            <div className="mb-5 rounded-xl border border-brand-border bg-brand-cream/50 p-4">
+              <h3 className="text-sm font-bold text-brand-charcoal">
+                Bulk prices <span className="font-normal text-brand-muted">(per unit)</span>
+              </h3>
+              <ul className="mt-3 space-y-2">
+                {product.bulkPricing?.map((tier) => (
+                  <li
+                    key={tier.minQuantity}
+                    className={`flex items-center justify-between gap-3 text-sm ${
+                      activeBulkTier?.minQuantity === tier.minQuantity
+                        ? "font-bold text-brand-evergreen"
+                        : "text-brand-muted"
+                    }`}
+                  >
+                    <span>{tier.minQuantity}+ units</span>
+                    <span>{fmt(tier.unitPrice)} each</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {isOwnListing && (
             <p className="mb-4 border-l-4 border-amber-500 bg-amber-50 p-3 text-sm">

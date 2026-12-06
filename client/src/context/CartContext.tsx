@@ -1,6 +1,7 @@
 
 import { useState, useEffect, type ReactNode } from 'react'
 import { CartContext, type CartItem } from './cart-context'
+import { getUnitPrice } from '../types/bulkPricing'
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(() => {
@@ -16,7 +17,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems(prev => {
       const existing = prev.find(i => i.id === item.id)
       if (existing) {
-        return prev.map(i => (i.id === item.id ? { ...i, qty: i.qty + qty } : i))
+        return prev.map(i => (i.id === item.id ? { ...i, ...item, qty: i.qty + qty } : i))
       }
       return [...prev, { ...item, qty }]
     })
@@ -34,7 +35,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = () => setItems([])
 
   const totalItems = items.reduce((sum, i) => sum + i.qty, 0)
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const subtotal = items.reduce(
+    (sum, item) =>
+      sum + getUnitPrice(item.price, item.bulkPricing, item.qty) * item.qty,
+    0,
+  )
 
   return (
     <CartContext.Provider

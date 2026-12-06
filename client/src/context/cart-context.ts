@@ -1,10 +1,12 @@
 
 import { createContext } from 'react'
+import type { BulkPriceTier } from '../types/bulkPricing'
 
 export type CartItem = {
   id: string
   name: string
   price: number
+  bulkPricing?: BulkPriceTier[] | null
   image: string
   sellerId: string
   qty: number

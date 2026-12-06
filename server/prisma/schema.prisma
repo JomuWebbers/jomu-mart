@@ -95,6 +95,7 @@ model Product {
   description   String?  @default("")
   price         Float
   originalPrice Float?   @default(0)
+  bulkPricing   Json?
   image         String
   images        String[] @default([])
   category      String

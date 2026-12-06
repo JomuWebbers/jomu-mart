@@ -262,6 +262,7 @@ export default function ProductListing() {
       id: product.id,
       name: product.name,
       price: product.price,
+      bulkPricing: product.bulkPricing ?? [],
       image: product.image ?? "",
       sellerId: product.sellerId,
     });

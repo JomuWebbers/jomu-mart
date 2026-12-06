@@ -7,6 +7,8 @@ import { apiRequest, apiUpload } from "../lib/api";
 import { CATEGORIES, CATEGORY_NAMES } from "../data/categories";
 import { CITIES_BY_STATE, STATES } from "../data/nigeriaLocations";
 import { PageShell } from "../components/wireframe-primitives";
+import BulkPricingEditor from "../components/BulkPricingEditor";
+import { validateBulkPricing } from "../types/bulkPricing";
 
 const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -16,6 +18,7 @@ type ListingForm = {
   description: string;
   price: string;
   originalPrice: string;
+  bulkPricing: Array<{ minQuantity: string; unitPrice: string }>;
   category: string;
   subcategory: string;
   stock: string;
@@ -34,6 +37,7 @@ const INITIAL_FORM: ListingForm = {
   description: "",
   price: "",
   originalPrice: "",
+  bulkPricing: [],
   category: CATEGORY_NAMES[0],
   subcategory: "",
   stock: "1",
@@ -97,6 +101,14 @@ export default function SellProduct() {
       toast.error("Original price should be at least the selling price");
       return;
     }
+    const bulkPricingError = validateBulkPricing(
+      form.bulkPricing,
+      Number(form.price),
+    );
+    if (bulkPricingError) {
+      toast.error(bulkPricingError);
+      return;
+    }
     // Stock is enforced when orders are placed (0 = sold out, blank = unlimited),
     // so an accidental zero would silently make the listing unbuyable.
     if (form.stock === "") {
@@ -148,6 +160,10 @@ export default function SellProduct() {
           description: form.description.trim(),
           price: Number(form.price),
           originalPrice: form.originalPrice ? Number(form.originalPrice) : 0,
+          bulkPricing: form.bulkPricing.map((tier) => ({
+            minQuantity: Number(tier.minQuantity),
+            unitPrice: Number(tier.unitPrice),
+          })),
           image: imageUrls[0],
           images: imageUrls,
           category: form.category,
@@ -285,6 +301,12 @@ export default function SellProduct() {
                 <span className="mt-1 block text-right text-[10px] text-neutral-400">{form.description.length}/3000</span>
               </label>
             </div>
+
+            <BulkPricingEditor
+              tiers={form.bulkPricing}
+              onChange={(bulkPricing) => update("bulkPricing", bulkPricing)}
+              basePrice={Number(form.price) || 0}
+            />
 
             <div>
               <div className="mb-2 flex items-end justify-between gap-3">

@@ -6,11 +6,13 @@ import { useAuth } from "../context/useAuth";
 import { useCart } from "../context/useCart";
 import { useSavedItems } from "../context/useSavedItems";
 import { apiRequest } from "../lib/api";
+import type { BulkPriceTier } from "../types/bulkPricing";
 
 type SavedItem = {
   id: string;
   name: string;
   price: number;
+  bulkPricing?: BulkPriceTier[] | null;
   image: string;
   sellerId: string;
 };
@@ -76,6 +78,7 @@ export default function SavedItems() {
       id: item.id,
       name: item.name,
       price: item.price,
+      bulkPricing: item.bulkPricing ?? [],
       image: item.image,
       sellerId: item.sellerId,
     });

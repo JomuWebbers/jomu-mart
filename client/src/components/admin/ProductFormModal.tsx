@@ -4,6 +4,11 @@ import toast from "react-hot-toast";
 import { useAuth } from "../../context/useAuth";
 import { API_BASE_URL, apiRequest } from "../../lib/api";
 import { CATEGORIES, CATEGORY_NAMES } from "../../data/categories";
+import BulkPricingEditor from "../BulkPricingEditor";
+import {
+  validateBulkPricing,
+  type BulkPriceTier,
+} from "../../types/bulkPricing";
 
 export type Product = {
   id: string;
@@ -16,6 +21,7 @@ export type Product = {
   subcategory?: string;
   status?: string;
   sameDayDeliveryApproved?: boolean;
+  bulkPricing?: BulkPriceTier[] | null;
   // stock: string;
   stock?: number | null
 };
@@ -37,6 +43,7 @@ const EMPTY_FORM = {
   subcategory: "",
   stock: "",
   sameDayDeliveryApproved: false,
+  bulkPricing: [] as Array<{ minQuantity: string; unitPrice: string }>,
 };
 
 export default function ProductFormModal({
@@ -63,6 +70,10 @@ export default function ProductFormModal({
         subcategory: product.subcategory || "",
         stock: String(product.stock || ""),
         sameDayDeliveryApproved: product.sameDayDeliveryApproved ?? false,
+        bulkPricing: (product.bulkPricing ?? []).map((tier) => ({
+          minQuantity: String(tier.minQuantity),
+          unitPrice: String(tier.unitPrice),
+        })),
       };
     }
     return EMPTY_FORM;
@@ -97,6 +108,14 @@ export default function ProductFormModal({
       toast.error("Name, price, image, and category are required");
       return;
     }
+    const bulkPricingError = validateBulkPricing(
+      form.bulkPricing,
+      Number(form.price),
+    );
+    if (bulkPricingError) {
+      toast.error(bulkPricingError);
+      return;
+    }
 
     setSaving(true);
 
@@ -115,7 +134,13 @@ export default function ProductFormModal({
         subCategory: form.subcategory,
         stock: form.stock ? Number(form.stock) : 0,
         ...(mode === "edit"
-          ? { sameDayDeliveryApproved: form.sameDayDeliveryApproved }
+          ? {
+              sameDayDeliveryApproved: form.sameDayDeliveryApproved,
+              bulkPricing: form.bulkPricing.map((tier) => ({
+                minQuantity: Number(tier.minQuantity),
+                unitPrice: Number(tier.unitPrice),
+              })),
+            }
           : {}),
       };
 
@@ -238,6 +263,14 @@ export default function ProductFormModal({
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
               className="border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
+
+            {mode === "edit" && (
+              <BulkPricingEditor
+                tiers={form.bulkPricing}
+                onChange={(bulkPricing) => setForm({ ...form, bulkPricing })}
+                basePrice={Number(form.price) || 0}
+              />
+            )}
 
             {mode === "edit" && (
               <label className="col-span-1 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm md:col-span-2">

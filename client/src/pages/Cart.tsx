@@ -7,11 +7,13 @@ import { useCart } from "../context/useCart";
 import { useAuth } from "../context/useAuth";
 import { apiRequest } from "../lib/api";
 import toast from "react-hot-toast";
+import { getUnitPrice, type BulkPriceTier } from "../types/bulkPricing";
 
 type ProductSuggestion = {
   id: string;
   name: string;
   price: number;
+  bulkPricing?: BulkPriceTier[] | null;
   image: string;
   category: string;
   stock?: number | null;
@@ -65,6 +67,7 @@ export default function Cart() {
       id: product.id,
       name: product.name,
       price: product.price,
+      bulkPricing: product.bulkPricing ?? [],
       image: product.image,
       sellerId: product.sellerId,
     });
@@ -107,7 +110,9 @@ export default function Cart() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
         <main className="space-y-4 lg:col-span-8" aria-label="Cart items">
-          {items.map((item) => (
+          {items.map((item) => {
+            const unitPrice = getUnitPrice(item.price, item.bulkPricing, item.qty);
+            return (
             <article
               key={item.id}
               className="flex flex-col gap-4 rounded-card border border-brand-border bg-brand-surface p-4 shadow-card sm:flex-row"
@@ -142,7 +147,7 @@ export default function Cart() {
                   <p className="mt-1 text-xs text-brand-muted">
                     Ships from marketplace seller
                   </p>
-                  <p className="mt-2 text-lg font-bold">{fmt(item.price)}</p>
+                  <p className="mt-2 text-lg font-bold">{fmt(unitPrice)}</p>
                   <p className="text-xs text-brand-muted">each</p>
                 </div>
 
@@ -174,7 +179,7 @@ export default function Cart() {
                   </div>
                   <div className="flex items-center gap-1 text-sm font-bold">
                     <span className="text-xs font-normal text-brand-muted">Line total</span>
-                    {fmt(item.price * item.qty)}
+                    {fmt(unitPrice * item.qty)}
                   </div>
                   <button
                     type="button"
@@ -187,7 +192,7 @@ export default function Cart() {
                 </div>
               </div>
             </article>
-          ))}
+          )})}
 
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-border bg-brand-cream p-4">
             <ShieldCheck className="h-5 w-5 shrink-0 text-brand-evergreen" />

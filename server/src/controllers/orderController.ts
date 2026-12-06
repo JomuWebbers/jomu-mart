@@ -4,6 +4,11 @@ import prisma from '../lib/prisma'
 import type { AuthRequest } from '../middleware/authMiddleware'
 import { LGA_COORDINATES, STATE_WAREHOUSE } from '../data/lgaCoordinates'
 import { getStreamChatServer, streamUserId, ensureSupportChannel } from '../lib/stream'
+import {
+  getBulkUnitPrice,
+  validateBulkPricing,
+  type BulkPriceTier,
+} from '../lib/bulkPricing'
 
 function generateOtp(): string {
   return Math.floor(100000 + Math.random() * 900000).toString()
@@ -107,6 +112,7 @@ const products = await prisma.product.findMany({
     id: true,
     name: true,
     price: true,
+    bulkPricing: true,
     sellerId: true,
     status: true,
     stock: true,
@@ -116,6 +122,18 @@ const products = await prisma.product.findMany({
 });
 
 const productsById = new Map(products.map((product) => [product.id, product]));
+const bulkPricingByProductId = new Map<string, BulkPriceTier[]>();
+
+for (const product of products) {
+  const validation = validateBulkPricing(product.bulkPricing, product.price);
+  if (!validation.valid) {
+    console.error(`Invalid bulk pricing for product ${product.id}: ${validation.message}`);
+    return res.status(409).json({
+      message: `Pricing for ${product.name} needs to be updated. Please contact the seller.`,
+    });
+  }
+  bulkPricingByProductId.set(product.id, validation.tiers);
+}
 
 // Delivery is never trusted from the client. Each seller may set their own fee
 // per listing, so a mixed-seller cart sums every applicable listing fee.
@@ -175,7 +193,11 @@ if (Math.abs(claimedDeliveryFee - serverDeliveryFee) > 1) {
       return {
         productId: product.id,
         name: product.name,
-        price: product.price,
+        price: getBulkUnitPrice(
+          product.price,
+          bulkPricingByProductId.get(product.id) ?? [],
+          Number(item.qty),
+        ),
         qty: Number(item.qty),
         sellerId: product.sellerId,
         image: (item as { image?: unknown }).image ?? null,

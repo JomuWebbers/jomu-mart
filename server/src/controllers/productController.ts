@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma";
 import { AuthRequest } from "../middleware/authMiddleware";
+import { validateBulkPricing } from "../lib/bulkPricing";
 
 export const getProducts = async (req: Request, res: Response) => {
   try {
@@ -222,6 +223,7 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
       sellerLga,
       sellerAddress,
       deliveryDays,
+      bulkPricing: incomingBulkPricing,
       chargesDeliveryFee,
       deliveryFeeAmount,
     } = req.body;
@@ -255,6 +257,13 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
     if ((numericDeliveryDays !== null && (!Number.isInteger(numericDeliveryDays) || numericDeliveryDays < 1)) || !Number.isFinite(numericDeliveryFee) || numericDeliveryFee < 0) {
       return res.status(400).json({ message: "Delivery estimate and fee must be valid non-negative amounts" });
     }
+    const bulkPricingValidation = validateBulkPricing(
+      incomingBulkPricing,
+      numericPrice,
+    );
+    if (!bulkPricingValidation.valid) {
+      return res.status(400).json({ message: bulkPricingValidation.message });
+    }
 
     const status = req.userRole === "admin" ? "approved" : "pending";
 
@@ -274,6 +283,12 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
         description,
         price: numericPrice,
         originalPrice: numericOriginalPrice,
+        ...(bulkPricingValidation.tiers.length > 0
+          ? {
+              bulkPricing:
+                bulkPricingValidation.tiers as Prisma.InputJsonValue,
+            }
+          : {}),
         image,
         images: imageList,
         category,
@@ -334,6 +349,7 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
       "sellerLga",
       "sellerAddress",
       "deliveryDays",
+      "bulkPricing",
       "sameDayDeliveryApproved",
       "chargesDeliveryFee",
       "deliveryFeeAmount"
@@ -358,8 +374,40 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
 
     const updateData: any = {};
     for (const field of allowedFields) {
-      if (field in req.body) {
+      if (field !== "bulkPricing" && field in req.body) {
         updateData[field] = req.body[field];
+      }
+    }
+
+    if ("bulkPricing" in req.body || "price" in req.body) {
+      const currentProduct = await prisma.product.findUnique({
+        where: { id },
+        select: { price: true, bulkPricing: true },
+      });
+      if (!currentProduct) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const nextPrice = Number(req.body.price ?? currentProduct.price);
+      if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+        return res.status(400).json({ message: "Product price must be greater than zero" });
+      }
+      const incomingPricing =
+        "bulkPricing" in req.body
+          ? req.body.bulkPricing
+          : currentProduct.bulkPricing;
+      const bulkPricingValidation = validateBulkPricing(
+        incomingPricing,
+        nextPrice,
+      );
+      if (!bulkPricingValidation.valid) {
+        return res.status(400).json({ message: bulkPricingValidation.message });
+      }
+      if ("bulkPricing" in req.body) {
+        updateData.bulkPricing =
+          bulkPricingValidation.tiers.length > 0
+            ? (bulkPricingValidation.tiers as Prisma.InputJsonValue)
+            : Prisma.DbNull;
       }
     }
 

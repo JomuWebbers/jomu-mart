@@ -1,4 +1,4 @@
-import { useMemo, useState, type SubmitEvent } from "react";
+import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Check, LockKeyhole } from "lucide-react";
 import toast from "react-hot-toast";
@@ -18,6 +18,14 @@ import {
   type BuyNowItem,
 } from "../lib/buyNow";
 import { STATES, CITIES_BY_STATE } from "../data/nigeriaLocations";
+import { getUnitPrice, type BulkPriceTier } from "../types/bulkPricing";
+
+type CheckoutProductPricing = {
+  price: number;
+  bulkPricing: BulkPriceTier[] | null;
+  chargesDeliveryFee?: boolean | null;
+  deliveryFeeAmount?: number | null;
+};
 
 // Order-level card payments use the inline popup and server-side verification
 // below; listing-fee payments use a separate Paystack redirect flow.
@@ -48,14 +56,95 @@ export default function Checkout() {
 
   const activeBuyNowItem = stateBuyNowItem ?? mirroredBuyNowItem;
   const isBuyNow = activeBuyNowItem != null;
-  const checkoutItems = activeBuyNowItem ? [activeBuyNowItem] : items;
+  const checkoutItems = useMemo(
+    () => (activeBuyNowItem ? [activeBuyNowItem] : items),
+    [activeBuyNowItem, items],
+  );
+  const checkoutKey = checkoutItems
+    .map((item) => `${item.id}:${item.qty}`)
+    .join("|");
+  const [pricingRetry, setPricingRetry] = useState(0);
+  const pricingRequestKey = `${checkoutKey}:${pricingRetry}`;
+  const [freshPricing, setFreshPricing] = useState<
+    Record<string, CheckoutProductPricing>
+  >({});
+  const [completedPricingRequest, setCompletedPricingRequest] = useState("");
+  const [pricingError, setPricingError] = useState("");
+  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
+  const pricingLoading = completedPricingRequest !== pricingRequestKey;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all(
+      checkoutItems.map((item) =>
+        apiRequest(`/products/${encodeURIComponent(item.id)}`).then(
+          (product: CheckoutProductPricing & { id: string }) => ({
+            id: item.id,
+            product,
+          }),
+        ),
+      ),
+    )
+      .then((results) => {
+        if (cancelled) return;
+        const pricing = Object.fromEntries(
+          results.map(({ id, product }) => [id, product]),
+        );
+        setFreshPricing((current) => ({ ...current, ...pricing }));
+        setDeliveryFee(
+          results.reduce(
+            (sum, { product }) =>
+              sum +
+              (product.chargesDeliveryFee
+                ? Number(product.deliveryFeeAmount ?? 0)
+                : 0),
+            0,
+          ),
+        );
+        setPricingError("");
+        setCompletedPricingRequest(pricingRequestKey);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setPricingError(
+            error instanceof Error
+              ? error.message
+              : "Could not refresh product pricing.",
+          );
+          setCompletedPricingRequest(pricingRequestKey);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [checkoutItems, pricingRequestKey]);
+
+  const displayItems = checkoutItems.map((item) => {
+    const pricing = freshPricing[item.id];
+    return pricing
+      ? { ...item, price: pricing.price, bulkPricing: pricing.bulkPricing }
+      : item;
+  });
   const otherCartCount = activeBuyNowItem
     ? items
         .filter((item) => item.id !== activeBuyNowItem.id)
         .reduce((sum, item) => sum + item.qty, 0)
     : 0;
   const subtotal = checkoutItems.reduce(
-    (sum, item) => sum + item.price * item.qty,
+    (sum, item) => {
+      const pricing = freshPricing[item.id];
+      return (
+        sum +
+        getUnitPrice(
+          pricing?.price ?? item.price,
+          pricing ? pricing.bulkPricing : item.bulkPricing,
+          item.qty,
+        ) *
+          item.qty
+      );
+    },
     0,
   );
 
@@ -71,7 +160,6 @@ export default function Checkout() {
   // listing, so a cart sums every applicable listing fee. It stays null until
   // the live products are fetched, and is only a preview — the server
   // recomputes it and rejects any mismatch.
-  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const total = subtotal + (deliveryFee ?? 0);
 
   function cancelBuyNow() {
@@ -110,6 +198,13 @@ export default function Checkout() {
   
   const handlePlaceOrder = async (e: SubmitEvent) => {
     e.preventDefault();
+
+    if (pricingLoading || pricingError) {
+      toast.error(
+        pricingError || "Please wait while we refresh product pricing.",
+      );
+      return;
+    }
 
     if (!name || !phone || !address || !city) {
       toast.error("Please fill in all delivery details");
@@ -188,7 +283,11 @@ export default function Checkout() {
       const freshItems = freshResults.map((r) => ({
         productId: r.product.id,
         name: r.product.name,
-        price: r.product.price, // always the live price, not a stale cached one
+        price: getUnitPrice(
+          r.product.price,
+          r.product.bulkPricing as BulkPriceTier[] | null | undefined,
+          r.item.qty,
+        ),
         qty: r.item.qty,
         sellerId: r.product.sellerId, // always present now, never missing
         payoutStatus: "pending",
@@ -210,7 +309,30 @@ export default function Checkout() {
         return sum + (product?.chargesDeliveryFee ? Number(product.deliveryFeeAmount ?? 0) : 0);
       }, 0);
 
-      setDeliveryFee(liveDeliveryFee);
+      if (
+        Math.abs(freshSubtotal - subtotal) > 1 ||
+        deliveryFee === null ||
+        Math.abs(liveDeliveryFee - deliveryFee) > 1
+      ) {
+        setFreshPricing((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            freshResults.map(({ item, product }) => [
+              item.id,
+              {
+                price: product.price,
+                bulkPricing: product.bulkPricing ?? null,
+                chargesDeliveryFee: product.chargesDeliveryFee,
+                deliveryFeeAmount: product.deliveryFeeAmount,
+              },
+            ]),
+          ),
+        }));
+        setDeliveryFee(liveDeliveryFee);
+        toast.error("Product pricing changed. Review your updated total and place the order again.");
+        setPlacing(false);
+        return;
+      }
 
       const order = await apiRequest("/orders", {
         method: "POST",
@@ -504,8 +626,25 @@ export default function Checkout() {
                   <p className="mt-1 text-xs text-brand-muted">Confirm quantities and items before placing your order.</p>
                 </div>
               </div>
+              {pricingLoading && (
+                <p className="mb-3 text-xs text-brand-muted" role="status">
+                  Refreshing prices and bulk discounts…
+                </p>
+              )}
+              {pricingError && (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800" role="alert">
+                  <span>{pricingError}</span>
+                  <button
+                    type="button"
+                    onClick={() => setPricingRetry((attempt) => attempt + 1)}
+                    className="font-bold underline underline-offset-2"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
               <div className="mt-3 space-y-3">
-                {checkoutItems.map((item) => (
+                {displayItems.map((item) => (
                   <div
                     key={item.id}
                     className="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-cream/40 p-3"
@@ -522,10 +661,12 @@ export default function Checkout() {
                     <div className="flex-1">
                       <p className="text-sm font-bold">{item.name}</p>
                       <p className="mt-1 text-xs text-brand-muted">
-                        Qty {item.qty} · {fmt(item.price)} each
+                        Qty {item.qty} · {fmt(getUnitPrice(item.price, item.bulkPricing, item.qty))} each
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-bold">{fmt(item.price * item.qty)}</span>
+                    <span className="shrink-0 text-sm font-bold">
+                      {fmt(getUnitPrice(item.price, item.bulkPricing, item.qty) * item.qty)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -540,7 +681,7 @@ export default function Checkout() {
                 <Link to="/cart" className="text-xs font-semibold text-brand-evergreen hover:underline">Edit</Link>
               </div>
               <div className="mt-4 max-h-64 space-y-3 overflow-y-auto border-b border-brand-border pb-4">
-                {checkoutItems.map((item) => (
+                {displayItems.map((item) => (
                   <div key={item.id} className="flex items-center gap-3">
                     {item.image ? (
                       <img src={item.image} alt="" className="h-12 w-12 rounded-lg bg-brand-cream object-contain p-1" />
@@ -551,7 +692,9 @@ export default function Checkout() {
                       <p className="line-clamp-2 text-xs font-semibold">{item.name}</p>
                       <p className="mt-1 text-xs text-brand-muted">Qty: {item.qty}</p>
                     </div>
-                    <span className="shrink-0 text-xs font-bold">{fmt(item.price * item.qty)}</span>
+                    <span className="shrink-0 text-xs font-bold">
+                      {fmt(getUnitPrice(item.price, item.bulkPricing, item.qty) * item.qty)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -574,11 +717,15 @@ export default function Checkout() {
               </div>
               <button
                 type="submit"
-                disabled={placing}
+                disabled={placing || pricingLoading || Boolean(pricingError)}
                 className="mt-5 flex w-full items-center justify-center gap-2 rounded-control bg-brand-evergreen py-4 text-sm font-bold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LockKeyhole className="h-4 w-4" />
-                {placing ? "Placing order…" : `Place order · ${fmt(total)}`}
+                {placing
+                  ? "Placing order…"
+                  : pricingLoading
+                    ? "Refreshing prices…"
+                    : `Place order · ${fmt(total)}`}
               </button>
               <p className="mt-3 text-center text-[11px] leading-5 text-brand-muted">
                 Your order is protected. Delivery is charged based on seller settings.
