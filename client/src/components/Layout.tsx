@@ -328,13 +328,13 @@ export default function Layout() {
                 className="flex shrink-0 items-center gap-2 bg-brand-evergreen px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-brand-evergreen-strong"
               >
                 <Search aria-hidden="true" className="size-4" />
-                Search
+                
               </button>
             </form>
             {renderSearchSuggestions("desktop-product-suggestions")}
           </div>
 
-            <div className="relative group hidden xl:block shrink-0">
+            {/* <div className="relative group hidden xl:block shrink-0">
               <button
                 type="button"
                 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] hover:text-brand-evergreen focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen"
@@ -353,7 +353,7 @@ export default function Layout() {
                   <p className="mt-1 text-[11px] font-bold">🍎 App Store <span className="text-neutral-400 font-medium">(coming soon)</span></p>
                 </div>
               </div>
-            </div>
+            </div> */}
 
   <div className="relative group hidden lg:block shrink-0">
   <button
