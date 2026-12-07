@@ -98,6 +98,7 @@ export default function ProductListing() {
 
   const collection = searchParams.get("collection") ?? "";
   const category = searchParams.get("category") ?? "";
+  const subcategory = searchParams.get("subcategory") ?? "";
   const query = (searchParams.get("q") ?? "").trim().toLocaleLowerCase();
   const searchWords = query.split(/\s+/).filter(Boolean);
   const minPrice = Number(searchParams.get("minPrice") ?? 0);
@@ -114,6 +115,7 @@ export default function ProductListing() {
   const filteredProducts = useMemo(() => {
     let result = products.filter((product) => {
       if (category && product.category !== category) return false;
+      if (subcategory && product.subcategory !== subcategory) return false;
       if (collection === "same-day" && !product.sameDayDeliveryApproved) return false;
       if (
         (collection === "same-day" || collection === "new-arrivals") &&
@@ -196,6 +198,7 @@ export default function ProductListing() {
   }, [
     products,
     category,
+    subcategory,
     collection,
     searchWords,
     minPrice,

@@ -35,6 +35,7 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const urlSearchTerm = new URLSearchParams(location.search).get("q") ?? "";
   const [searchState, setSearchState] = useState({
     locationKey: location.key,
@@ -603,7 +604,11 @@ export default function Layout() {
 
       {/* Category Nav — desktop: mega menu + quick links · mobile: Home + tabs */}
       <nav aria-label="Product categories" className="border-b border-brand-border bg-brand-cream px-4 md:px-0">
-        <div className="mx-auto flex max-w-[1120px] items-center">
+        <div
+          className="relative mx-auto max-w-[1120px]"
+          onMouseLeave={() => setHoveredCategory(null)}
+        >
+        <div className="flex items-center">
           {/* All Categories mega menu (desktop only) */}
           <div className="relative group/cat-trigger hidden lg:block shrink-0">
             <button
@@ -663,8 +668,15 @@ export default function Layout() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveNav(cat)}
+                onMouseEnter={() => setHoveredCategory(cat)}
+                onFocus={() => setHoveredCategory(cat)}
+                onClick={() => {
+                  setActiveNav(cat);
+                  setHoveredCategory(null);
+                }}
                 aria-pressed={activeNav === cat}
+                aria-expanded={hoveredCategory === cat}
+                aria-controls="category-mega-menu"
                 className={`shrink-0 px-4 py-3 text-[10px] tracking-[0.18em] uppercase font-semibold border-b-2 whitespace-nowrap ${
                   activeNav === cat
                     ? "border-brand-evergreen text-brand-evergreen"
@@ -675,6 +687,38 @@ export default function Layout() {
               </button>
             ))}
           </div>
+        </div>
+        {hoveredCategory && (
+          <div
+            id="category-mega-menu"
+            className="absolute left-0 right-0 top-full z-[60] hidden max-h-[65vh] overflow-y-auto rounded-b-xl border border-brand-border bg-brand-surface p-6 shadow-xl lg:block"
+          >
+            <div className="mb-5 flex items-center justify-between border-b border-brand-border pb-4">
+              <h2 className="text-sm font-bold text-brand-charcoal">
+                Browse {hoveredCategory}
+              </h2>
+              <Link
+                to={`/products?category=${encodeURIComponent(hoveredCategory)}`}
+                onClick={() => setHoveredCategory(null)}
+                className="text-xs font-bold text-brand-evergreen hover:underline"
+              >
+                View all
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+              {CATEGORIES[hoveredCategory].map((subcategory) => (
+                <Link
+                  key={subcategory}
+                  to={`/products?category=${encodeURIComponent(hoveredCategory)}&subcategory=${encodeURIComponent(subcategory)}`}
+                  onClick={() => setHoveredCategory(null)}
+                  className="rounded-lg px-3 py-3 text-sm font-semibold text-brand-charcoal transition-colors hover:bg-brand-cream hover:text-brand-evergreen focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-evergreen"
+                >
+                  {subcategory}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
         </div>
       </nav>
       </div>
