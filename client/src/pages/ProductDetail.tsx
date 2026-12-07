@@ -472,11 +472,19 @@ export default function ProductDetail() {
       <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12 xl:gap-5">
         <section className="md:col-span-1 xl:col-span-4">
           <div className="relative flex aspect-square max-h-[460px] items-center justify-center overflow-hidden rounded-card border border-brand-border bg-brand-surface shadow-card">
-            {hasDiscount && (
-              <span className="absolute left-3 top-3 z-10 rounded-full bg-brand-accent px-3 py-1.5 text-xs font-bold text-white">
-                Save {pct(product.price, product.originalPrice!)}%
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={() => void toggleSavedItem()}
+              disabled={isSaving}
+              aria-label={isSaved ? "Remove from saved items" : "Save item"}
+              aria-pressed={isSaved}
+              className="absolute left-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-white/95 text-brand-muted shadow-sm transition-colors hover:text-brand-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen disabled:opacity-50"
+            >
+              <Heart
+                aria-hidden="true"
+                className={`size-5 ${isSaved ? "fill-[#E63312] text-[#E63312]" : ""}`}
+              />
+            </button>
             {activeImage ? (
               <img
                 src={activeImage}
@@ -528,24 +536,10 @@ export default function ProductDetail() {
           <MicroLabel>
             {product.category}{product.subcategory ? ` / ${product.subcategory}` : ""}
           </MicroLabel>
-          <div className="mt-2 flex items-start justify-between gap-4">
+          <div className="mt-2">
             <h1 className="text-xl font-bold leading-tight text-brand-charcoal sm:text-2xl">
               {product.name}
             </h1>
-            <button
-              type="button"
-              onClick={() => void toggleSavedItem()}
-              disabled={isSaving}
-              aria-label={
-                isSaved ? "Remove from saved items" : "Save item"
-              }
-              aria-pressed={isSaved}
-              className="shrink-0 rounded-full border border-brand-border p-3 text-brand-muted transition-colors hover:border-brand-accent hover:text-brand-accent disabled:opacity-50"
-            >
-              <Heart
-                className={`h-5 w-5 ${isSaved ? "fill-[#E63312] text-[#E63312]" : ""}`}
-              />
-            </button>
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
