@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Chat,
   Channel,
@@ -15,11 +15,17 @@ export default function ChatWidget() {
   const { user } = useAuth();
   const { client, channel, connecting, error, retry, unreadCount, markChatRead } = useChat();
   const [open, setOpen] = useState(false);
+  const [inviteVisible, setInviteVisible] = useState(true);
+
+  const openChat = useCallback(() => {
+    setOpen(true);
+    setInviteVisible(false);
+    markChatRead();
+  }, [markChatRead]);
 
   useEffect(() => {
     function handleOpenSupportChat() {
-      setOpen(true);
-      markChatRead();
+      openChat();
     }
 
     window.addEventListener(
@@ -33,18 +39,21 @@ export default function ChatWidget() {
         handleOpenSupportChat,
       );
     };
-  }, [markChatRead]);
+  }, [openChat]);
   if (!user || user.role === "admin") return null;
 
   return (
     <>
       <button
         onClick={() => {
-          setOpen((o) => !o);
-          if (!open) markChatRead();
+          if (open) {
+            setOpen(false);
+          } else {
+            openChat();
+          }
         }}
         className="fixed bottom-5 right-5 z-40 size-14 rounded-full bg-black text-white flex items-center justify-center shadow-lg hover:bg-neutral-800 transition-colors"
-        aria-label="Open help center chat"
+        aria-label={open ? "Close support chat" : "Open help center chat"}
       >
         {open ? (
           <XIcon className="size-6" />
@@ -57,6 +66,27 @@ export default function ChatWidget() {
           </span>
         )}
       </button>
+
+      {!open && inviteVisible && (
+        <div className="fixed bottom-24 right-5 z-40 flex max-w-[min(22rem,calc(100vw-2.5rem))] items-start gap-2 rounded-2xl border border-brand-border bg-white px-4 py-3 shadow-xl">
+          <button
+            type="button"
+            onClick={openChat}
+            className="text-left text-sm leading-6 text-brand-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen"
+            aria-label="Open ICOMSE support chat"
+          >
+            Hi there! Need help? Tap here to chat with ICOMSE Support.
+          </button>
+          <button
+            type="button"
+            onClick={() => setInviteVisible(false)}
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-brand-muted transition hover:bg-brand-cream hover:text-brand-charcoal"
+            aria-label="Dismiss chat reminder"
+          >
+            <XIcon aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      )}
 
       {open && (
         <div
