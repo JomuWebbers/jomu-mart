@@ -27,6 +27,7 @@ type Product = {
   id: string;
   name: string;
   description?: string | null;
+  warranty?: string | null;
   price: number;
   originalPrice?: number | null;
   bulkPricing?: BulkPriceTier[] | null;
@@ -716,7 +717,8 @@ export default function ProductDetail() {
                 <div>
                   <p className="text-sm font-semibold">Warranty</p>
                   <p className="mt-1 text-xs leading-5 text-brand-muted">
-                    Warranty information is unavailable for this item.
+                    {product.warranty?.trim() ||
+                      "Warranty information is unavailable for this item."}
                   </p>
                 </div>
               </div>

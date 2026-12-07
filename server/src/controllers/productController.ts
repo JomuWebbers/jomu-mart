@@ -4,6 +4,8 @@ import prisma from "../lib/prisma";
 import { AuthRequest } from "../middleware/authMiddleware";
 import { validateBulkPricing } from "../lib/bulkPricing";
 
+const MAX_WARRANTY_LENGTH = 250;
+
 export const getProducts = async (req: Request, res: Response) => {
   try {
     const category =
@@ -224,6 +226,7 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
       sellerAddress,
       deliveryDays,
       bulkPricing: incomingBulkPricing,
+      warranty,
       chargesDeliveryFee,
       deliveryFeeAmount,
     } = req.body;
@@ -257,6 +260,15 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
     if ((numericDeliveryDays !== null && (!Number.isInteger(numericDeliveryDays) || numericDeliveryDays < 1)) || !Number.isFinite(numericDeliveryFee) || numericDeliveryFee < 0) {
       return res.status(400).json({ message: "Delivery estimate and fee must be valid non-negative amounts" });
     }
+    if (
+      warranty !== undefined &&
+      warranty !== null &&
+      (typeof warranty !== "string" || warranty.trim().length > MAX_WARRANTY_LENGTH)
+    ) {
+      return res.status(400).json({
+        message: `Warranty details must be ${MAX_WARRANTY_LENGTH} characters or fewer`,
+      });
+    }
     const bulkPricingValidation = validateBulkPricing(
       incomingBulkPricing,
       numericPrice,
@@ -283,6 +295,10 @@ export const createProduct = async (req: AuthRequest, res: Response) => {
         description,
         price: numericPrice,
         originalPrice: numericOriginalPrice,
+        warranty:
+          typeof warranty === "string" && warranty.trim()
+            ? warranty.trim()
+            : null,
         ...(bulkPricingValidation.tiers.length > 0
           ? {
               bulkPricing:
@@ -350,6 +366,7 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
       "sellerAddress",
       "deliveryDays",
       "bulkPricing",
+      "warranty",
       "sameDayDeliveryApproved",
       "chargesDeliveryFee",
       "deliveryFeeAmount"
@@ -374,9 +391,26 @@ export const updateProduct = async (req: AuthRequest, res: Response) => {
 
     const updateData: any = {};
     for (const field of allowedFields) {
-      if (field !== "bulkPricing" && field in req.body) {
+      if (field !== "bulkPricing" && field !== "warranty" && field in req.body) {
         updateData[field] = req.body[field];
       }
+    }
+
+    if ("warranty" in req.body) {
+      const warranty = req.body.warranty;
+      if (
+        warranty !== null &&
+        (typeof warranty !== "string" ||
+          warranty.trim().length > MAX_WARRANTY_LENGTH)
+      ) {
+        return res.status(400).json({
+          message: `Warranty details must be ${MAX_WARRANTY_LENGTH} characters or fewer`,
+        });
+      }
+      updateData.warranty =
+        typeof warranty === "string" && warranty.trim()
+          ? warranty.trim()
+          : null;
     }
 
     if ("bulkPricing" in req.body || "price" in req.body) {

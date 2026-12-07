@@ -14,6 +14,7 @@ export type Product = {
   id: string;
   name: string;
   description?: string;
+  warranty?: string | null;
   price: string;
   originalPrice: string;
   image: string;
@@ -36,6 +37,7 @@ type Props = {
 const EMPTY_FORM = {
   name: "",
   description: "",
+  warranty: "",
   price: "",
   originalPrice: "",
   image: "",
@@ -63,6 +65,7 @@ export default function ProductFormModal({
       return {
         name: product.name,
         description: product.description || "",
+        warranty: product.warranty || "",
         price: String(product.price),
         originalPrice: String(product.originalPrice || ""),
         image: product.image,
@@ -127,6 +130,7 @@ export default function ProductFormModal({
       const body = {
         name: form.name,
         description: form.description,
+        warranty: form.warranty.trim(),
         price: Number(form.price),
         originalPrice: form.originalPrice ? Number(form.originalPrice) : 0,
         image: imageUrl,
@@ -263,6 +267,21 @@ export default function ProductFormModal({
               onChange={(e) => setForm({ ...form, stock: e.target.value })}
               className="border border-zinc-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
+            <label className="md:col-span-2">
+              <span className="mb-1.5 block text-sm font-medium text-zinc-700">
+                Warranty information (optional)
+              </span>
+              <textarea
+                value={form.warranty}
+                onChange={(event) =>
+                  setForm({ ...form, warranty: event.target.value })
+                }
+                maxLength={250}
+                rows={2}
+                placeholder="e.g. 1-year manufacturer warranty, or No warranty"
+                className="w-full resize-y rounded-xl border border-zinc-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-500"
+              />
+            </label>
 
             {mode === "edit" && (
               <BulkPricingEditor

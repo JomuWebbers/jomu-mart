@@ -16,6 +16,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 type ListingForm = {
   name: string;
   description: string;
+  warranty: string;
   price: string;
   originalPrice: string;
   bulkPricing: Array<{ minQuantity: string; unitPrice: string }>;
@@ -35,6 +36,7 @@ type ListingForm = {
 const INITIAL_FORM: ListingForm = {
   name: "",
   description: "",
+  warranty: "",
   price: "",
   originalPrice: "",
   bulkPricing: [],
@@ -158,6 +160,7 @@ export default function SellProduct() {
         body: {
           name: form.name.trim(),
           description: form.description.trim(),
+          warranty: form.warranty.trim(),
           price: Number(form.price),
           originalPrice: form.originalPrice ? Number(form.originalPrice) : 0,
           bulkPricing: form.bulkPricing.map((tier) => ({
@@ -299,6 +302,19 @@ export default function SellProduct() {
                 <span className={labelClass}>Description</span>
                 <textarea className={`${inputClass} min-h-32 resize-y`} value={form.description} onChange={(e) => update("description", e.target.value)} maxLength={3000} required placeholder="Describe the item, its condition, size, colour, or other useful details." />
                 <span className="mt-1 block text-right text-[10px] text-neutral-400">{form.description.length}/3000</span>
+              </label>
+              <label className="md:col-span-2">
+                <span className={labelClass}>Warranty information (optional)</span>
+                <textarea
+                  className={`${inputClass} min-h-20 resize-y`}
+                  value={form.warranty}
+                  onChange={(event) => update("warranty", event.target.value)}
+                  maxLength={250}
+                  placeholder="e.g. 1-year manufacturer warranty, or No warranty"
+                />
+                <span className="mt-1 block text-xs text-brand-muted">
+                  Leave blank if warranty details are unavailable.
+                </span>
               </label>
             </div>
 
