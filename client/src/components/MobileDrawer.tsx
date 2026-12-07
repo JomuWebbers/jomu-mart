@@ -16,6 +16,7 @@ type Props = {
 const CAT_ICONS: Record<string, string> = {
   "Phones & Tablets": "📱",
   Electronics: "💻",
+  "Building & Construction": "🧱",
   "Home, Furniture & Appliances": "🏠",
   Fashion: "👗",
   "Baby & Kids": "🧸",
