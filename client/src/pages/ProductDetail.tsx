@@ -664,7 +664,7 @@ export default function ProductDetail() {
           <aside className="rounded-card border border-brand-border bg-brand-surface p-4 shadow-card sm:p-5">
             <div className="mb-4 flex items-center gap-2 border-b border-brand-border pb-3">
               <Truck aria-hidden="true" className="h-5 w-5 text-brand-evergreen" />
-              <h2 className="font-bold">Delivery &amp; fulfilment</h2>
+              <h2 className="font-bold">Delivery &amp; Returns</h2>
             </div>
             <div className="space-y-4">
               <div className="flex items-start gap-3">
@@ -673,19 +673,51 @@ export default function ProductDetail() {
                   <p className="text-sm font-semibold">Delivery</p>
                   {product.sameDayDeliveryApproved && (
                     <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-                      Same-day delivery available in select service areas
+                      Same-day delivery available for eligible products
                     </p>
                   )}
                   <p className="mt-1 text-xs leading-5 text-brand-muted">
                     {product.deliveryDays != null
-                      ? `Estimated delivery in about ${product.deliveryDays} day${product.deliveryDays === 1 ? "" : "s"}.`
-                      : "Delivery timing is confirmed with the seller after order."}
+                      ? `Estimated delivery time: about ${product.deliveryDays} business day${product.deliveryDays === 1 ? "" : "s"}.`
+                      : "Estimated delivery time: 1–9 business days."}
                   </p>
+                  {product.sameDayDeliveryApproved && (
+                    <p className="mt-1 text-xs leading-5 text-brand-muted">
+                      Order before 3 PM for same-day delivery (Sundays excluded).
+                      Orders after 3 PM may arrive the next day. Subject to
+                      availability in your area.
+                    </p>
+                  )}
                   {product.chargesDeliveryFee && (
                     <p className="mt-1 text-xs text-brand-muted">
                       Seller delivery fee: {fmt(product.deliveryFeeAmount || 0)}
                     </p>
                   )}
+                </div>
+              </div>
+              <div className="flex items-start gap-3 border-t border-brand-border pt-4">
+                <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-evergreen" />
+                <div>
+                  <p className="text-sm font-semibold">Return Policy</p>
+                  <p className="mt-1 text-xs leading-5 text-brand-muted">
+                    Most eligible items may be returned within 7 days of
+                    delivery. Some items are final sale and non-returnable.
+                  </p>
+                  <Link
+                    to="/help#return-policy"
+                    className="mt-1 inline-block text-xs font-semibold text-brand-evergreen hover:underline"
+                  >
+                    View ICOMSE Return Policy
+                  </Link>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 border-t border-brand-border pt-4">
+                <ShieldCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand-evergreen" />
+                <div>
+                  <p className="text-sm font-semibold">Warranty</p>
+                  <p className="mt-1 text-xs leading-5 text-brand-muted">
+                    Warranty information is unavailable for this item.
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3 border-t border-brand-border pt-4">
