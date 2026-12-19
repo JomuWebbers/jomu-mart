@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import MyOrders from "./MyOrders";
+import SpendingInsights from "./SpendingInsights";
 
 type User = {
   id: string;
@@ -67,6 +68,7 @@ type Tab =
   | "account-information"
   | "delivery-address"
   | "order-history"
+  | "spending-insights"
   | "pending-ratings"
   | "wallet"
   | "voucher"
@@ -77,6 +79,7 @@ const ACCOUNT_SECTION_PATHS: Record<Tab, string> = {
   "account-information": "/my-account/profile",
   "delivery-address": "/my-account/delivery-addresses",
   "order-history": "/my-account/orders",
+  "spending-insights": "/my-account/spending",
   "pending-ratings": "/my-account/pending-ratings",
   wallet: "/my-account/wallet",
   voucher: "/my-account/vouchers",
@@ -335,6 +338,7 @@ export default function MyAccount() {
       icon: ShoppingBagIcon,
       items: [
         { id: "order-history", label: "Order History" },
+        { id: "spending-insights", label: "Spending Insights" },
         { id: "pending-ratings", label: "Pending Ratings", badge: pendingRatingsCount },
       ],
     },
@@ -483,6 +487,7 @@ export default function MyAccount() {
               />
             )}
             {tab === "order-history" && <OrdersSection />}
+            {tab === "spending-insights" && <SpendingInsights />}
             {tab === "pending-ratings" && (
               <PendingRatingsSection
                 items={pendingRatings}

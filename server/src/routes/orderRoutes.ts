@@ -3,6 +3,7 @@ import { Router } from 'express'
 import {
   createOrder,
   getMyOrders,
+  getMySpendingOrders,
   getPendingRatings,
   getOrderById,
   getAllOrders,
@@ -20,6 +21,7 @@ const router = Router()
 // Logged-in user routes
 router.post('/', protect, isCustomer, createOrder)
 router.get('/my-orders', protect, isCustomer, getMyOrders)
+router.get('/my-spending', protect, isCustomer, getMySpendingOrders)
 router.get('/pending-ratings', protect, isCustomer, getPendingRatings)
 router.get('/:id', protect, isCustomer, getOrderById)
 

@@ -405,6 +405,48 @@ export const getMyOrders = async (req: AuthRequest, res: Response) => {
   }
 }
 
+export const getMySpendingOrders = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId
+    if (!userId) {
+      return res.status(401).json({ message: 'Not authorized' })
+    }
+
+    const orders = await prisma.order.findMany({
+      where: {
+        userId,
+        OR: [{ isPaid: true }, { status: 'Delivered' }],
+        status: { notIn: ['Cancelled', 'Canceled'] },
+      },
+      select: {
+        id: true,
+        total: true,
+        createdAt: true,
+        returnRequests: {
+          where: { status: 'refunded' },
+          select: { refundAmount: true },
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    })
+
+    res.json(
+      orders.map((order) => ({
+        id: order.id,
+        total: order.total,
+        createdAt: order.createdAt,
+        refundedAmount: order.returnRequests.reduce(
+          (total, request) => total + request.refundAmount,
+          0,
+        ),
+      })),
+    )
+  } catch (error) {
+    console.error(error)
+    res.status(500).json({ message: 'Failed to fetch spending insights' })
+  }
+}
+
 export const getPendingRatings = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId
