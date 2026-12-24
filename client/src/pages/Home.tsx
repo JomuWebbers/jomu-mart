@@ -814,24 +814,26 @@ export default function Homepage() {
           collectionsLoading,
           collectionsError,
         )}
-        {renderCuratedSection(
-          "Now Trending: Buy Them",
-          "Popular in the last 30 days",
-          "trending",
-          trendingProducts,
-          "Products with recent completed orders will appear here.",
-          collectionsLoading,
-          collectionsError,
-        )}
-        {renderCuratedSection(
-          "Same-day Delivery",
-          "Admin-approved for eligible service areas",
-          "same-day",
-          sameDayProducts,
-          "No products approved for same-day delivery are available right now.",
-          loading,
-          loadError,
-        )}
+        {trendingProducts.length > 0 &&
+          renderCuratedSection(
+            "Now Trending: Buy Them",
+            "Popular in the last 30 days",
+            "trending",
+            trendingProducts,
+            "Products with recent completed orders will appear here.",
+            collectionsLoading,
+            collectionsError,
+          )}
+        {sameDayProducts.length > 0 &&
+          renderCuratedSection(
+            "Same-day Delivery",
+            "Admin-approved for eligible service areas",
+            "same-day",
+            sameDayProducts,
+            "No products approved for same-day delivery are available right now.",
+            loading,
+            loadError,
+          )}
 
         {/* ── Flash Sale — 2 cols mobile, 4 from sm up ─────────────────────── */}
         <section
