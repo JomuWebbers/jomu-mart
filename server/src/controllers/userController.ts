@@ -39,6 +39,8 @@ export const getMe = async (req: AuthRequest, res: Response) => {
         id: true,
         name: true,
         email: true,
+        whatsappNumber: true,
+        shareWhatsApp: true,
         role: true,
         accountBalance: true,
         linkedBankAccountNumber: true,
@@ -84,6 +86,8 @@ export const getSellerStore = async (req: AuthRequest, res: Response) => {
         name: true,
         avatar: true,
         isTrustedVendor: true,
+        whatsappNumber: true,
+        shareWhatsApp: true,
         trustedVendorBusinessName: true,
         trustedVendorLocation: true,
         trustedVendorDescription: true,
@@ -111,10 +115,16 @@ export const getSellerStore = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ message: 'Seller store not found' })
     }
 
-    const { products, ...sellerProfile } = seller
+    const {
+      products,
+      shareWhatsApp,
+      whatsappNumber,
+      ...sellerProfile
+    } = seller
     return res.json({
       seller: {
         ...sellerProfile,
+        whatsappNumber: shareWhatsApp ? whatsappNumber : null,
         trustedVendorBusinessName: seller.isTrustedVendor
           ? seller.trustedVendorBusinessName
           : null,
@@ -130,6 +140,61 @@ export const getSellerStore = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error('Failed to fetch seller store:', error)
     return res.status(500).json({ message: 'Failed to fetch seller store' })
+  }
+}
+
+export const updateSellerWhatsAppContact = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId
+    if (!userId) {
+      return res.status(401).json({ message: 'Not authorized' })
+    }
+
+    const { whatsappNumber, shareWhatsApp } = req.body
+    if (
+      typeof whatsappNumber !== 'string' ||
+      typeof shareWhatsApp !== 'boolean' ||
+      whatsappNumber.trim().length > 32
+    ) {
+      return res.status(400).json({
+        message: 'Provide a WhatsApp number and choose whether to share it publicly.',
+      })
+    }
+
+    const rawNumber = whatsappNumber.trim()
+    const normalizedInput = rawNumber.replace(/[\s().-]/g, '')
+    if (
+      normalizedInput &&
+      !/^\+?[1-9]\d{7,14}$/.test(normalizedInput)
+    ) {
+      return res.status(400).json({
+        message: 'Enter a valid international WhatsApp number, including its country code.',
+      })
+    }
+    if (shareWhatsApp && !normalizedInput) {
+      return res.status(400).json({
+        message: 'Enter a WhatsApp number before choosing to share it publicly.',
+      })
+    }
+
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        whatsappNumber: normalizedInput
+          ? normalizedInput.replace(/^\+/, '')
+          : null,
+        shareWhatsApp,
+      },
+      select: {
+        whatsappNumber: true,
+        shareWhatsApp: true,
+      },
+    })
+
+    return res.json(user)
+  } catch (error) {
+    console.error(error)
+    return res.status(500).json({ message: 'Failed to update WhatsApp contact settings' })
   }
 }
 
@@ -240,6 +305,8 @@ export const reviewAccountDeletion = async (req: AuthRequest, res: Response) => 
             email: `deleted-${id}@deleted.invalid`,
             password: replacementPassword,
             phone: '',
+            whatsappNumber: null,
+            shareWhatsApp: false,
             avatar: null,
             linkedBankAccountNumber: null,
             linkedBankName: null,

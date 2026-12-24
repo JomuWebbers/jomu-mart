@@ -23,6 +23,7 @@ import {
   ArrowUpRight,
   Eye as BalanceVisibleIcon,
   EyeOff as BalanceHiddenIcon,
+  MessageCircle,
   X,
 } from "lucide-react";
 import MyOrders from "./MyOrders";
@@ -45,6 +46,8 @@ type User = {
   trustedVendorRequestedAt?: string | null;
   trustedVendorRejectionReason?: string | null;
   accountDeletionRequestedAt?: string | null;
+  whatsappNumber?: string | null;
+  shareWhatsApp?: boolean;
 };
 
 type Address = {
@@ -446,13 +449,21 @@ export default function MyAccount() {
           <main className="min-w-0 bg-white p-4 sm:p-6 lg:p-8">
             {tab === "account-information" && (
               userData ? (
-                <AccountInformation
-                  key={`${userData.id}:${userData.name}:${userData.phone ?? ""}`}
-                  user={userData}
-                  onSave={handleSaveProfile}
-                  onChangePassword={handleChangePassword}
-                  saving={saving}
-                />
+                <div className="space-y-8">
+                  <AccountInformation
+                    key={`${userData.id}:${userData.name}:${userData.phone ?? ""}`}
+                    user={userData}
+                    onSave={handleSaveProfile}
+                    onChangePassword={handleChangePassword}
+                    saving={saving}
+                  />
+                  <SellerWhatsAppSettings
+                    key={`${userData.id}:${userData.whatsappNumber ?? ""}:${userData.shareWhatsApp ?? false}`}
+                    user={userData}
+                    token={token}
+                    onSaved={loadUser}
+                  />
+                </div>
               ) : (
                 <p className="py-12 text-center text-sm text-neutral-500" role="status">
                   Loading your profile…
@@ -739,6 +750,119 @@ function AccountInformation({
       </button>
       </form>
     </div>
+  );
+}
+
+function SellerWhatsAppSettings({
+  user,
+  token,
+  onSaved,
+}: {
+  user: User;
+  token: string | null;
+  onSaved: () => Promise<void>;
+}) {
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    user.whatsappNumber ? `+${user.whatsappNumber}` : "",
+  );
+  const [shareWhatsApp, setShareWhatsApp] = useState(
+    user.shareWhatsApp ?? false,
+  );
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!token || saving) return;
+
+    setSaving(true);
+    try {
+      await apiRequest("/users/me/whatsapp-contact", {
+        method: "PATCH",
+        token,
+        body: { whatsappNumber, shareWhatsApp },
+      });
+      await onSaved();
+      toast.success("WhatsApp contact settings saved.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not save WhatsApp contact settings.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="max-w-3xl space-y-5 rounded-2xl border border-brand-border bg-white p-5 sm:p-6"
+    >
+      <div>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-neutral-950">
+          <MessageCircle aria-hidden="true" className="size-5 text-brand-evergreen" />
+          Seller WhatsApp contact
+        </h2>
+        <p className="mt-1 text-sm leading-6 text-neutral-600">
+          Optional. Add your WhatsApp Business number with its country code.
+          Your number stays private unless you choose to share it.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <label
+          htmlFor="seller-whatsapp-number"
+          className="block text-sm font-medium text-neutral-700"
+        >
+          WhatsApp number
+        </label>
+        <input
+          id="seller-whatsapp-number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={32}
+          placeholder="+234 801 234 5678"
+          value={whatsappNumber}
+          onChange={(event) => setWhatsappNumber(event.target.value)}
+          className="block w-full rounded-control border border-brand-border px-3 py-2.5 focus:border-brand-evergreen focus:outline-none focus:ring-2 focus:ring-brand-evergreen/15"
+        />
+        <p className="text-xs text-neutral-500">
+          Include the international country code, for example +234 for Nigeria.
+        </p>
+      </div>
+
+      <label className="flex items-start gap-3 rounded-control border border-brand-border p-3 text-sm text-neutral-700">
+        <input
+          type="checkbox"
+          checked={shareWhatsApp}
+          onChange={(event) => setShareWhatsApp(event.target.checked)}
+          className="mt-0.5 size-4 accent-brand-evergreen"
+        />
+        <span>
+          <span className="block font-semibold text-neutral-900">
+            Show my WhatsApp contact to customers
+          </span>
+          <span className="mt-1 block text-xs leading-5 text-neutral-600">
+            Customers will see a WhatsApp button on your store and product
+            pages. Your number will be public to anyone viewing your listings.
+          </span>
+        </span>
+      </label>
+
+      <p className="text-xs leading-5 text-neutral-500">
+        For your safety, keep payments and order records on ICOMSE.
+      </p>
+
+      <button
+        type="submit"
+        disabled={saving}
+        className="rounded-control bg-brand-evergreen px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-evergreen-strong disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {saving ? "Saving…" : "Save WhatsApp settings"}
+      </button>
+    </form>
   );
 }
 

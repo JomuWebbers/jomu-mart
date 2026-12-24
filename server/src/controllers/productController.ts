@@ -161,6 +161,8 @@ export const getProductById = async (req: AuthRequest, res: Response) => {
             avatar: true,
             createdAt: true,
             isTrustedVendor: true,
+            whatsappNumber: true,
+            shareWhatsApp: true,
             trustedVendorBusinessName: true,
             trustedVendorLocation: true,
           },
@@ -181,11 +183,17 @@ export const getProductById = async (req: AuthRequest, res: Response) => {
     const activeListingCount = await prisma.product.count({
       where: { sellerId: product.sellerId, status: "approved" },
     });
+    const {
+      shareWhatsApp,
+      whatsappNumber,
+      ...sellerProfile
+    } = product.seller;
 
     res.json({
       ...product,
       seller: {
-        ...product.seller,
+        ...sellerProfile,
+        whatsappNumber: shareWhatsApp ? whatsappNumber : null,
         trustedVendorBusinessName: product.seller.isTrustedVendor
           ? product.seller.trustedVendorBusinessName
           : null,

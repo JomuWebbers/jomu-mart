@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, ImageIcon, MapPin } from "lucide-react";
+import { BadgeCheck, ImageIcon, MapPin, MessageCircle } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { PageShell } from "../components/wireframe-primitives";
 import { fmt } from "../components/wireframe-helpers";
@@ -24,6 +24,7 @@ type SellerStoreData = {
     name: string;
     avatar: string | null;
     isTrustedVendor: boolean;
+    whatsappNumber: string | null;
     trustedVendorBusinessName: string | null;
     trustedVendorLocation: string | null;
     trustedVendorDescription: string | null;
@@ -148,6 +149,22 @@ export default function SellerStore() {
           <p className="mt-5 border-t border-brand-border pt-4 text-sm leading-6 text-brand-muted">
             {seller.trustedVendorDescription}
           </p>
+        )}
+        {seller.whatsappNumber && (
+          <div className="mt-5 border-t border-brand-border pt-4">
+            <a
+              href={`https://wa.me/${seller.whatsappNumber}?text=${encodeURIComponent("Hi, I'm interested in your products on ICOMSE.")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1DA851] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-evergreen"
+            >
+              <MessageCircle aria-hidden="true" className="size-4" />
+              Chat with seller on WhatsApp
+            </a>
+            <p className="mt-2 text-xs text-neutral-500">
+              Keep payments and order records on ICOMSE.
+            </p>
+          </div>
         )}
       </section>
 
