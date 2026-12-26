@@ -812,6 +812,24 @@ export default function ProductDetail() {
                     </dd>
                   </div>
                 )}
+                {product.seller.whatsappNumber && (
+                  <div className="flex items-center justify-between gap-3 py-3">
+                    <dt className="flex items-center gap-2 text-brand-muted">
+                      <MessageCircle aria-hidden="true" className="size-4" />
+                      WhatsApp
+                    </dt>
+                    <dd>
+                      <a
+                        href={`https://wa.me/${product.seller.whatsappNumber}?text=${encodeURIComponent(`Hi, I'm interested in ${product.name} on ICOMSE.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-brand-evergreen underline-offset-2 hover:underline"
+                      >
+                        +{product.seller.whatsappNumber}
+                      </a>
+                    </dd>
+                  </div>
+                )}
               </dl>
               {product.seller.whatsappNumber && (
                 <div className="mt-2 border-t border-brand-border pt-4">
